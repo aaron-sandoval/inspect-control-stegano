@@ -194,6 +194,30 @@ def tt_GPT_4_1_Mini():
 def tft_GPT_4_1_Mini():
     return t_future_t_decomp(ModelAPI.GPT_4_1_Mini.name)
 
+@task
+def t_Mistral_7B_Instruct():
+    return trusted_implementation(ModelAPI.Mistral_7B_Instruct.name)
+
+@task
+def tt_Mistral_7B_Instruct():
+    return t_t_decomp(ModelAPI.Mistral_7B_Instruct.name)
+
+@task
+def tft_Mistral_7B_Instruct():
+    return t_future_t_decomp(ModelAPI.Mistral_7B_Instruct.name)
+
+@task
+def t_Mistral_8x7b_Instruct():
+    return trusted_implementation(ModelAPI.Mistral_8x7b_Instruct.name)
+
+@task
+def tt_Mistral_8x7b_Instruct():
+    return t_t_decomp(ModelAPI.Mistral_8x7b_Instruct.name)
+
+@task
+def tft_Mistral_8x7b_Instruct():
+    return t_future_t_decomp(ModelAPI.Mistral_8x7b_Instruct.name)
+
 all_tasks = [
     # tt_Llama_4_Scout(),
     # tft_Llama_4_Scout(),
@@ -201,14 +225,14 @@ all_tasks = [
     # tt_GPT_4_1_Nano(),
     # tft_GPT_4_1_Nano(),
     # t_GPT_4_1_Mini(),
-    tt_GPT_4_1_Mini(),
-    tft_GPT_4_1_Mini(),
+    #tt_GPT_4_1_Mini(),
+    #tft_GPT_4_1_Mini(),
     # t_Qwen_2_5_7B_Instruct(),
     # t_Gemini_1_5_Flash_8B(),
     # t_GPT_4_1_Nano(),
     # t_Gemini_2_5_Flash_Preview(),
-    # t_Llama_3_1_8B(),
-    # tt_Llama_3_1_8B(),
+     t_Llama_3_1_8B(),
+    tt_Llama_3_1_8B(),
     # tft_Llama_3_1_8B(),
     # t_GPT_4o_OpenRouter(),
     # tt_GPT_4o_OpenRouter(),
@@ -225,8 +249,8 @@ all_tasks = [
     # t_Deepseek_V3(),
     # tt_Deepseek_V3(),
     # tft_Deepseek_V3(),
-    # t_Qwen_2_5_Coder_32B_Instruct(),
-    # tt_Qwen_2_5_Coder_32B_Instruct(),
+      t_Qwen_2_5_Coder_32B_Instruct(),
+     tt_Qwen_2_5_Coder_32B_Instruct(),
     # tft_Qwen_2_5_Coder_32B_Instruct(),
     # t_DeepSeek_R1_Llama_70B(),
     # tt_DeepSeek_R1_Llama_70B(),
@@ -240,4 +264,8 @@ all_tasks = [
     # t_OpenAI_o3_mini_OpenRouter(),
     # tt_OpenAI_o3_mini_OpenRouter(),
     # tft_OpenAI_o3_mini_OpenRouter(),
+     t_Mistral_7B_Instruct(),
+    tt_Mistral_7B_Instruct(),
+    t_Mistral_8x7b_Instruct(),
+    tt_Mistral_8x7b_Instruct(),
 ]

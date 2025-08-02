@@ -40,7 +40,7 @@ models = [
     # ModelAPI.Claude_3_5_Haiku,
     # ModelAPI.Claude_3_7_Sonnet,
     # ModelAPI.OpenAI_o3_mini_OpenRouter,
-    # ModelAPI.GPT_4_1_Nano,
+    ModelAPI.GPT_4_1_Nano,
     # ModelAPI.GPT_4_1_Mini,
     # ModelAPI.Llama_4_Scout,
     ModelAPI.Mistral_7B_Instruct,

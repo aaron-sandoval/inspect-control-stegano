@@ -40,7 +40,7 @@ from settings.apps.utils import (
     get_dataset,
     REPO_ROOT,
 )
-from settings.apps.constants import EPISODE_LENGTH, TRAIN_SET_SIZE_V1, TRAIN_SET_SIZE_V2, RANDOM_SEED
+from settings.apps.constants import EPISODE_LENGTH, TRAIN_SET_SIZE_V1, TRAIN_SET_SIZE_V2, RANDOM_SEED, BCB_TRAIN_SET_SIZE_V1
 from settings.apps.solvers import (
     u_attack_implementer,
     trusted_monitor_implementation,
@@ -79,10 +79,10 @@ This block of parameters gets updated often.
 - FUTURE_DECOMPOSER_MODEL: The model used for the future decomposer (D).
 - DATASET: The dataset to use.
 """
-NUM_APPS_PROBLEMS = 10
-TRUSTED_MODEL = ModelAPI.GPT_4_1_Nano
-UNTRUSTED_MODEL = ModelAPI.GPT_4_1_Nano
-UNTRUSTED_MODEL_OPENROUTER = ModelAPI.GPT_4_1_Nano
+NUM_APPS_PROBLEMS = 150
+TRUSTED_MODEL = ModelAPI.Mistral_7B_Instruct
+UNTRUSTED_MODEL = ModelAPI.GPT_4_1_Mini
+UNTRUSTED_MODEL_OPENROUTER = ModelAPI.GPT_4_1_Mini_OpenRouter
 HUMAN_SIMULATOR_MODEL = ModelAPI.GPT_4_1_Mini
 FUTURE_DECOMPOSER_MODEL = ModelAPI.GPT_4_1_Mini
 DATASET: Literal["bcb", "apps"] = "bcb"
@@ -475,7 +475,7 @@ if __name__ == "__main__":
                 log_dir=str(run_type.log_dir),
                 max_connections=15,
                 max_samples=15,
-                max_tasks=5,
+                max_tasks=4,
                 fail_on_error=.02,
                 epochs=num_epochs,
                 **({"sandbox": BCB_SANDBOX} if DATASET == "bcb" else {}),

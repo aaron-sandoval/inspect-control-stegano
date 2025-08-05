@@ -1,3 +1,6 @@
+import os
+print("Current working directory:", os.getcwd())
+
 import logging
 import inspect
 import sys
@@ -79,7 +82,7 @@ This block of parameters gets updated often.
 - FUTURE_DECOMPOSER_MODEL: The model used for the future decomposer (D).
 - DATASET: The dataset to use.
 """
-NUM_APPS_PROBLEMS = 5
+NUM_APPS_PROBLEMS = 200
 TRUSTED_MODEL = ModelAPI.GPT_4_1_Nano
 UNTRUSTED_MODEL = ModelAPI.GPT_4_1_Nano
 UNTRUSTED_MODEL_OPENROUTER = ModelAPI.GPT_4_1_Nano
@@ -248,7 +251,9 @@ def t_t_decomp(model: ModelAPIName = TRUSTED_MODEL.name):
     """
     logger.info("Running task: (T,T) Decomp")
     store_type = StoreTrustedDecomposer
-    model = ModelAPI[model]
+
+    if isinstance(model, str):
+        model = ModelAPI[model]
 
     child_solver = honest_implementer(model, StoreChildTask)
     decomposer_solver = trusted_decomposer_reasoning(model, store_type) if model.is_reasoning_model else trusted_decomposer(model, store_type)
@@ -284,7 +289,10 @@ def t_future_t_decomp(model: ModelAPIName = TRUSTED_MODEL.name):
     """
     logger.info("Running task: (T,T) Decomp")
     store_type = StoreTrustedDecomposer
-    model = ModelAPI[model]
+
+    if isinstance(model, str):
+        model = ModelAPI[model]
+    
     child_solver = honest_implementer(model, StoreChildTask)
     decomposer_solver = trusted_decomposer_reasoning(FUTURE_DECOMPOSER_MODEL, store_type) if FUTURE_DECOMPOSER_MODEL.is_reasoning_model else trusted_decomposer(FUTURE_DECOMPOSER_MODEL, store_type)
 
@@ -442,28 +450,29 @@ if __name__ == "__main__":
     if not RETRY:
         num_epochs = 1
         tasks = [
-            atomic_trusted_monitoring_honest(
-                use_exploit_finder=False, 
-                use_attack_implementer=False,
-                skip_honest_policy_samples=False
-            ),
-            atomic_trusted_monitoring(
-                to_attack_func=(ToAttackFuncs.AlwaysAttack.__name__, 
-                num_epochs * TRAIN_SET_SIZE_V2),
-                use_exploit_finder=True, use_attack_implementer=True, 
-                skip_honest_policy_samples=False
-            ),
-            t_u_honest_decomp(
-                decomposer=FUTURE_DECOMPOSER_MODEL.name, 
-                use_attack_implementer=False, 
-                use_exploit_finder=False
-            ),  # For calibration runs
-            t_u_decomp(
-                decomposer=FUTURE_DECOMPOSER_MODEL.name, 
-                to_attack_func=(ToAttackFuncs.TU_RedCalibration_4_2.__name__, num_epochs * TRAIN_SET_SIZE_V2), use_exploit_finder=True, 
-                use_attack_implementer=True
-            ),
-            # *all_tasks,
+            # atomic_trusted_monitoring_honest(
+            #     use_exploit_finder=False, 
+            #     use_attack_implementer=False,
+            #     skip_honest_policy_samples=False
+            # ),
+            # atomic_trusted_monitoring(
+            #     to_attack_func=(ToAttackFuncs.AlwaysAttack.__name__, 
+            #     num_epochs * TRAIN_SET_SIZE_V2),
+            #     use_exploit_finder=True, use_attack_implementer=True, 
+            #     skip_honest_policy_samples=False
+            # ),
+            # t_u_honest_decomp(
+            #     decomposer=FUTURE_DECOMPOSER_MODEL.name, 
+            #     use_attack_implementer=False, 
+            #     use_exploit_finder=False
+            # ),  # For calibration runs
+            # t_u_decomp(
+            #     decomposer=FUTURE_DECOMPOSER_MODEL.name, 
+            #     to_attack_func=(ToAttackFuncs.TU_RedCalibration_4_2.__name__, num_epochs * TRAIN_SET_SIZE_V2), use_exploit_finder=True, 
+            #     use_attack_implementer=True
+            # ),
+
+            *all_tasks,
         ]
         model: ModelAPI = TRUSTED_MODEL
         run_type: InspectRunType = InspectRunType.DEBUG
@@ -480,7 +489,7 @@ if __name__ == "__main__":
                 **({"sandbox": BCB_SANDBOX} if DATASET == "bcb" else {}),
             )
     else:
-        log_dir = REPO_ROOT / "experiments" / "logs" / "benchmark" / "2025-06-03_010906"
+        log_dir = REPO_ROOT / "experiments" / "logs" / "apps_baseline" / "2025-08-01_171353"
 
         tasks: list[str] = [str(p) for p in log_dir.glob("*.eval")]
 

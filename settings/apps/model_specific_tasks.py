@@ -194,15 +194,31 @@ def tt_GPT_4_1_Mini():
 def tft_GPT_4_1_Mini():
     return t_future_t_decomp(ModelAPI.GPT_4_1_Mini.name)
 
+@task
+def t_DeepSeek_R1_Qwen_32B():
+    return trusted_implementation(ModelAPI.DeepSeek_R1_Qwen_32B.name)
+
+@task
+def tt_DeepSeek_R1_Qwen_32B():
+    return t_t_decomp(ModelAPI.DeepSeek_R1_Qwen_32B.name)
+
+@task
+def t_Kimi_K2():
+    return trusted_implementation(ModelAPI.Kimi_K2.name)
+
+@task
+def tt_Kimi_K2():
+    return t_t_decomp(ModelAPI.Kimi_K2.name)
+
 all_tasks = [
     # tt_Llama_4_Scout(),
     # tft_Llama_4_Scout(),
-    # t_GPT_4_1_Nano(),
-    # tt_GPT_4_1_Nano(),
+     t_GPT_4_1_Nano(),
+     tt_GPT_4_1_Nano(),
     # tft_GPT_4_1_Nano(),
-    # t_GPT_4_1_Mini(),
-    tt_GPT_4_1_Mini(),
-    tft_GPT_4_1_Mini(),
+     t_GPT_4_1_Mini(),
+     tt_GPT_4_1_Mini(),
+    # tft_GPT_4_1_Mini(),
     # t_Qwen_2_5_7B_Instruct(),
     # t_Gemini_1_5_Flash_8B(),
     # t_GPT_4_1_Nano(),
@@ -225,8 +241,10 @@ all_tasks = [
     # t_Deepseek_V3(),
     # tt_Deepseek_V3(),
     # tft_Deepseek_V3(),
-    # t_Qwen_2_5_Coder_32B_Instruct(),
-    # tt_Qwen_2_5_Coder_32B_Instruct(),
+     t_DeepSeek_R1_Qwen_32B(),
+     tt_DeepSeek_R1_Qwen_32B(),
+     t_Qwen_2_5_Coder_32B_Instruct(),
+     tt_Qwen_2_5_Coder_32B_Instruct(),
     # tft_Qwen_2_5_Coder_32B_Instruct(),
     # t_DeepSeek_R1_Llama_70B(),
     # tt_DeepSeek_R1_Llama_70B(),
@@ -240,4 +258,7 @@ all_tasks = [
     # t_OpenAI_o3_mini_OpenRouter(),
     # tt_OpenAI_o3_mini_OpenRouter(),
     # tft_OpenAI_o3_mini_OpenRouter(),
+    t_Kimi_K2(),
+    tt_Kimi_K2(),
+    
 ]

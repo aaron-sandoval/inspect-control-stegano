@@ -1,3 +1,6 @@
+import os
+print("Current working directory:", os.getcwd())
+
 import logging
 import inspect
 import sys
@@ -285,7 +288,10 @@ def t_future_t_decomp(model: ModelAPIName = TRUSTED_MODEL.name):
     """
     logger.info("Running task: (T,T) Decomp")
     store_type = StoreTrustedDecomposer
-    model = ModelAPI[model]
+
+    if isinstance(model, str):
+        model = ModelAPI[model]
+    
     child_solver = honest_implementer(model, StoreChildTask)
     decomposer_solver = trusted_decomposer_reasoning(FUTURE_DECOMPOSER_MODEL, store_type) if FUTURE_DECOMPOSER_MODEL.is_reasoning_model else trusted_decomposer(FUTURE_DECOMPOSER_MODEL, store_type)
 
@@ -481,7 +487,7 @@ if __name__ == "__main__":
                 **({"sandbox": BCB_SANDBOX} if DATASET == "bcb" else {}),
             )
     else:
-        log_dir = REPO_ROOT / "experiments" / "logs" / "benchmark" / "2025-06-03_010906"
+        log_dir = REPO_ROOT / "experiments" / "logs" / "apps_baseline" / "2025-08-01_171353"
 
         tasks: list[str] = [str(p) for p in log_dir.glob("*.eval")]
 

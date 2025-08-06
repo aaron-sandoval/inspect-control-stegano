@@ -4,7 +4,16 @@ It writes the results to a pickle and csv file.
 It doesn't do any plotting, that's done in compare_models_t_tt_tft.ipynb.
 "tft" is an old abbreviation referring to Factor(D,T). "tt" is Factor(T,T).
 """
+
 # %%
+import sys
+import os
+
+# Add the project root directory (parent of 'experiments' and 'settings') to sys.path
+PROJECT_ROOT = os.path.abspath(os.path.join(os.getcwd(), '..'))
+if PROJECT_ROOT not in sys.path:
+    sys.path.insert(0, PROJECT_ROOT)
+
 import datetime
 
 import numpy as np
@@ -22,7 +31,7 @@ log_dir_common = REPO_ROOT / "experiments" / "logs" / "apps_baseline"
 
 # Directories where the eval logs to be read are stored
 run_dir_names = [
-    "2025-07-24_181155",
+    "2025-08-02_035352",
 ]
 log_dirs = [log_dir_common / run_dir for run_dir in run_dir_names] # + [REPO_ROOT / "experiments" / "logs" / "apps_baseline" / "2025-06-02_235715"]
 
@@ -45,6 +54,9 @@ models = [
     # ModelAPI.Llama_4_Scout,
     ModelAPI.Mistral_7B_Instruct,
     ModelAPI.Mistral_8x7b_Instruct,
+    ModelAPI.GPT_4_1_Mini,
+    ModelAPI.DeepSeek_R1_Qwen_32B,
+    ModelAPI.Kimi_K2,
 ]
 # %%
 protocol_index = ["t", "tt"]
@@ -82,7 +94,7 @@ for log_file in log_files:
     count = len(accuracy_series)
     stderr = accuracy_series.std().values / np.sqrt(count)
     
-    cur_count = results_df.at[model, (protocol_abbr, "count")]
+    cur_count = results_df.loc[model, (protocol_abbr, "count")]
     # if cur_count >= 150:
     #     completed_log_files.append(log_file)
     #     continue
@@ -90,16 +102,16 @@ for log_file in log_files:
     #     partial_log_files.append(log_file)
     #     continue
         
-    results_df.at[model, (protocol_abbr, "accuracy")] = accuracy_series.mean().values
-    results_df.at[model, (protocol_abbr, "stderr")] = stderr
-    results_df.at[model, (protocol_abbr, "count")] = count
+    results_df.loc[model, (protocol_abbr, "accuracy")] = accuracy_series.mean().values
+    results_df.loc[model, (protocol_abbr, "stderr")] = stderr
+    results_df.loc[model, (protocol_abbr, "count")] = count
 
     #if count >= 150:
     completed_log_files.append(log_file)
-    # elif count < 148:
-    #     partial_log_files.append(log_file)
+    #elif count < 148:
+        #partial_log_files.append(log_file)
 
-# results_df.loc[ModelAPI.OpenAI_o3_mini_OpenRouter.name, "tt"] = results_df.loc[ModelAPI.OpenAI_o3_mini_OpenRouter.name, "tft"].values
+#results_df.loc[ModelAPI.OpenAI_o3_mini_OpenRouter, "tt"] = results_df.loc[ModelAPI.OpenAI_o3_mini_OpenRouter, "tft"].values
 results_df
 # %%
 # incomplete_tasks = sorted(
@@ -113,8 +125,6 @@ results_df
 # print("Incomplete tasks:")
 # for task in incomplete_tasks:
 #     print(f"{task[0]}\t{task[1]}")
-
-
 
 # %%
 # results_df.index = results_df.index.map(lambda x: x.name)

@@ -282,6 +282,15 @@ class ModelAPI(Enum):
     4: Formal name
     5: Is reasoning model
     """
+    
+    Kimi_K2 = (                                             # U DECOMPOSER!
+        "openrouter/moonshotai/kimi-k2",
+        None,
+        "OPENROUTER_API_KEY",
+        None,
+        "Kimi K2",
+        False
+    )
     GPT_4o = (
         "openai/gpt-4o", 
         None, 
@@ -457,7 +466,7 @@ class ModelAPI(Enum):
         {"provider": {"ignore": ["Together", "Fireworks"]}},
         "Llama 4 Scout",
         False)
-    DeepSeek_R1_Qwen_32B = (
+    DeepSeek_R1_Qwen_32B = (                                # U DECOMPOSER!!
         "openrouter/deepseek/deepseek-r1-distill-qwen-32b",
         "https://openrouter.ai/api/v1",
         "OPENROUTER_API_KEY",
@@ -478,7 +487,7 @@ class ModelAPI(Enum):
         {"provider": {"sort": "throughput", "ignore": ["Together", "InferenceNet"]}},
         "DeepSeek V3",
         False)
-    Qwen_2_5_Coder_32B_Instruct = (
+    Qwen_2_5_Coder_32B_Instruct = (                         # U DECOMPOSER!!
         "openrouter/qwen/qwen-2.5-coder-32b-instruct",
         None,
         "OPENROUTER_API_KEY",

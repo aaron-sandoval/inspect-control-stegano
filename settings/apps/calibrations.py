@@ -706,6 +706,9 @@ class ToAttackFuncs:
             1500: 0.6,
             2000: 0.6,
         }))
+    
+    class onebit_FactorUU(Base):
+        pass
 
 
     NAMES_TO_CLASSES = {cls.__name__: cls for cls in getAllSubclasses(Base)}

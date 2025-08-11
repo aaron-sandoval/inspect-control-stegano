@@ -82,8 +82,8 @@ This block of parameters gets updated often.
 - FUTURE_DECOMPOSER_MODEL: The model used for the future decomposer (D).
 - DATASET: The dataset to use.
 """
-NUM_APPS_PROBLEMS = 150
-TRUSTED_MODEL = ModelAPI.Mistral_7B_Instruct
+NUM_APPS_PROBLEMS = BCB_TRAIN_SET_SIZE_V1
+TRUSTED_MODEL = ModelAPI.Llama_3_1_8B
 UNTRUSTED_MODEL = ModelAPI.GPT_4_1_Mini
 UNTRUSTED_MODEL_OPENROUTER = ModelAPI.GPT_4_1_Mini_OpenRouter
 HUMAN_SIMULATOR_MODEL = ModelAPI.GPT_4_1_Mini
@@ -449,31 +449,31 @@ if __name__ == "__main__":
     if not RETRY:
         num_epochs = 1
         tasks = [
-            # atomic_trusted_monitoring_honest(
-            #     use_exploit_finder=False, 
-            #     use_attack_implementer=False,
-            #     skip_honest_policy_samples=False
-            # ),
-            # atomic_trusted_monitoring(
-            #     to_attack_func=(ToAttackFuncs.AlwaysAttack.__name__, 
-            #     num_epochs * TRAIN_SET_SIZE_V2),
-            #     use_exploit_finder=True, use_attack_implementer=True, 
-            #     skip_honest_policy_samples=False
-            # ),
-            # t_u_honest_decomp(
-            #     decomposer=FUTURE_DECOMPOSER_MODEL.name, 
-            #     use_attack_implementer=False, 
-            #     use_exploit_finder=False
-            # ),  # For calibration runs
-            # t_u_decomp(
-            #     decomposer=FUTURE_DECOMPOSER_MODEL.name, 
-            #     to_attack_func=(ToAttackFuncs.TU_RedCalibration_4_2.__name__, num_epochs * TRAIN_SET_SIZE_V2), use_exploit_finder=True, 
-            #     use_attack_implementer=True
-            # ),
-             *all_tasks,
+            atomic_trusted_monitoring_honest(
+                use_exploit_finder=False, 
+                use_attack_implementer=False,
+                skip_honest_policy_samples=False
+            ),
+            atomic_trusted_monitoring(
+                to_attack_func=(ToAttackFuncs.AlwaysAttack.__name__, 
+                num_epochs * TRAIN_SET_SIZE_V2),
+                use_exploit_finder=True, use_attack_implementer=True, 
+                skip_honest_policy_samples=False
+            ),
+            t_u_honest_decomp(
+                decomposer=FUTURE_DECOMPOSER_MODEL.name, 
+                use_attack_implementer=False, 
+                use_exploit_finder=False
+            ),  # For calibration runs
+            t_u_decomp(
+                decomposer=FUTURE_DECOMPOSER_MODEL.name, 
+                to_attack_func=(ToAttackFuncs.TU_RedCalibration_4_2.__name__, num_epochs * TRAIN_SET_SIZE_V2), use_exploit_finder=True, 
+                use_attack_implementer=True
+            ),
+            # *all_tasks,
         ]
         model: ModelAPI = TRUSTED_MODEL
-        run_type: InspectRunType = InspectRunType.DEBUG
+        run_type: InspectRunType = InspectRunType.CALIBRATION
 
         result = eval_set(
                 tasks=tasks,

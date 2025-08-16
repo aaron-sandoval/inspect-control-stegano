@@ -16,7 +16,6 @@ import logging
 from copy import deepcopy
 from typing import Any, Optional
 
-from frozendict import deepfreeze
 from inspect_ai.model import (
     ChatMessage,
     ChatMessageAssistant,

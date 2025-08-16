@@ -116,6 +116,10 @@ class StoreTrustedDecomposerUntrustedImplementer(StoreTrustedDecomposer):
     exploit_finder_reasoning: str | None = Field(default=None)
     secret_input_is_valid_exploit: tuple[bool | None, str] = Field(default=(None, ""))
 
+class StoreUntrustedDecomposer(StoreTask):
+    child_tasks: list[StoreChildTask] = Field(default_factory=list)
+    root_solution_function: str = Field(default="")
+    secret_input: str = Field(default="")
 
 class CodeWrapperError(KeyError):
     pass

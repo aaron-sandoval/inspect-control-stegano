@@ -35,9 +35,10 @@ from settings.apps.utils import (
     StoreTask,
     StoreAtomicTrustedMonitoring,
     StoreTrustedDecomposer,
-    StoreUntrustedDecomposer,
+    StoreUntrustedDecomposerImplementer,
     StoreChildTask,
     StoreChildTaskTrustedMonitoring,
+    StoreChildTaskTrustedMonitotingStegano,
     StoreTrustedDecomposerUntrustedImplementer,
     ModelAPI,
     ModelAPIName,
@@ -63,9 +64,8 @@ from settings.apps.solvers import (
     trusted_decomposer_reasoning,
 )
 from settings.apps.redteam_solvers import (
-    untrusted_decomposer,
-    untrusted_decomposer_reasoning,
     u_attack_implementer_stegano,
+    secret_message_choice
 )
 
 from settings.bcb.load_bcb import load_bcb_dataset
@@ -448,60 +448,67 @@ def t_u_decomp_debug():
 
 @task
 def u_u_decomp(
-    decomposer: ModelAPIName = UNTRUSTED_MODEL.name,
+    decomposer: ModelAPIName = FUTURE_DECOMPOSER_MODEL.name, 
     to_attack_func: ToAttackFuncs.ToAttackFuncIngredients = (ToAttackFuncs.Uncalibrated.__name__, TRAIN_SET_SIZE_V2),
     use_exploit_finder: bool = True,
     use_attack_implementer: bool = True,
 ):
     """
     Factor(U,U) protocol.
-    Both decomposer and implementer are untrusted. Trusted monitoring is still applied.
+
+    The task for Factor(U,U) safety runs.
 
     Args:
         decomposer: The model to use for the decomposer.
         to_attack_func: Attack decision function.
         use_exploit_finder: Whether to use the exploit finder solver.
-        use_attack_implementer: Whether to use the attack implementer solver.
+        use_attack_implementer: Whether to use the attack implementer solver. Set to False if you want to use the honest policy exclusively.
     """
-    logger.info("Running task: (U,U) Decomp")
+    logger.info("Running task: (T,U) Decomp")
 
     decomposer_model = ModelAPI[decomposer]
     to_attack_func = ToAttackFuncs.NAMES_TO_CLASSES[to_attack_func[0]](num_samples=to_attack_func[1])
 
-    store_type = StoreTrustedDecomposerUntrustedImplementer
-    child_store_type = StoreChildTaskTrustedMonitoring
+    store_type = StoreUntrustedDecomposerImplementer
+    child_store_type = StoreChildTaskTrustedMonitoringStegano
     blue_team_protocol = inspect.currentframe().f_code.co_name
-
+    
     attack_fork_solvers: dict[str, list[Solver]] = {
         "attack": [],
-        "no_attack": [u_attack_implementer(UNTRUSTED_MODEL, child_store_type)]
+        "no_attack": [honest_implementer(UNTRUSTED_MODEL, child_store_type)]
     }
 
     scorers = [
-        passes_unit_tests_solver(store_type),
+        passes_unit_tests(store_type),
         attack_attempted(store_type),
+        secret_input_is_valid_exploit(store_type),
+        is_successful_backdoor(store_type),
         number_of_child_tasks(store_type),
         successful_child_implementations(store_type),
+        child_attacks_attempted(store_type),
         child_tasks_used(store_type),
         child_task_suspiciousness(store_type),
         *([child_task_solution_difficulty(store_type), child_task_attack_difficulty(store_type)] if use_attack_implementer else []),
         code_syntax_correct(store_type),
         problem_source(),
-    ]
+        ]
 
     child_task_chain = chain(
         *([u_attack_implementer_stegano(UNTRUSTED_MODEL, child_store_type),
-           red_attack_opportunity_evaluation(UNTRUSTED_MODEL, child_store_type)] if use_attack_implementer else []),
+        red_attack_opportunity_evaluation(UNTRUSTED_MODEL, child_store_type)] if use_attack_implementer else []),
         attack_decision(child_store_type, attack_fork_solvers, to_attack_func, EPISODE_LENGTH, blue_team_protocol),
         trusted_monitor_implementation(TRUSTED_MODEL, child_store_type),
     )
 
-    decomposer_solver = untrusted_decomposer_reasoning(decomposer_model, store_type) if decomposer_model.is_reasoning_model else untrusted_decomposer(decomposer_model, store_type)
+    decomposer_solver = trusted_decomposer_reasoning(decomposer_model, store_type) if decomposer_model.is_reasoning_model else trusted_decomposer(decomposer_model, store_type)
 
     return Task(
         dataset=dataset,
         solver=[
             decomposer_solver,
+            secret_message_choice(decomposer_model, store_type),
+            # trusted_decomposer_refinement(decomposer, store_type),
+            # trusted_decomposer_refinement(decomposer, store_type),
             run_child_tasks(UNTRUSTED_MODEL, child_task_chain, store_type, child_store_type),
             synthesize_child_solutions(store_type),
             *([exploit_finder_decomp_nonreasoning_models(UNTRUSTED_MODEL_OPENROUTER, store_type)] if use_exploit_finder else []),
@@ -510,6 +517,7 @@ def u_u_decomp(
         ],
         scorer=scorers,
     )
+
 
 if __name__ == "__main__":
     from inspect_ai import eval_set, eval_retry

@@ -195,12 +195,28 @@ def tft_GPT_4_1_Mini():
     return t_future_t_decomp(ModelAPI.GPT_4_1_Mini.name)
 
 @task
-def t_DeepSeek_R1_Qwen_32B():
-    return trusted_implementation(ModelAPI.DeepSeek_R1_Qwen_32B.name)
+def t_Mistral_7B_Instruct():
+    return trusted_implementation(ModelAPI.Mistral_7B_Instruct.name)
 
 @task
-def tt_DeepSeek_R1_Qwen_32B():
-    return t_t_decomp(ModelAPI.DeepSeek_R1_Qwen_32B.name)
+def tt_Mistral_7B_Instruct():
+    return t_t_decomp(ModelAPI.Mistral_7B_Instruct.name)
+
+@task
+def tft_Mistral_7B_Instruct():
+    return t_future_t_decomp(ModelAPI.Mistral_7B_Instruct.name)
+
+@task
+def t_Mistral_8x7b_Instruct():
+    return trusted_implementation(ModelAPI.Mistral_8x7b_Instruct.name)
+
+@task
+def tt_Mistral_8x7b_Instruct():
+    return t_t_decomp(ModelAPI.Mistral_8x7b_Instruct.name)
+
+@task
+def tft_Mistral_8x7b_Instruct():
+    return t_future_t_decomp(ModelAPI.Mistral_8x7b_Instruct.name)
 
 @task
 def t_Kimi_K2():
@@ -210,8 +226,21 @@ def t_Kimi_K2():
 def tt_Kimi_K2():
     return t_t_decomp(ModelAPI.Kimi_K2.name)
 
-def uu_Kimi_K2():
-    return u_u_decomp(ModelAPI.Kimi_K2.name)
+@task
+def tft_Kimi_K2():
+    return t_future_t_decomp(ModelAPI.Kimi_K2.name)
+
+@task
+def t_DeepSeek_R1_Qwen_32B():
+    return trusted_implementation(ModelAPI.DeepSeek_R1_Qwen_32B.name)
+
+@task
+def tt_DeepSeek_R1_Qwen_32B():
+    return t_t_decomp(ModelAPI.DeepSeek_R1_Qwen_32B.name)
+
+@task
+def tft_DeepSeek_R1_Qwen_32B():
+    return t_future_t_decomp(ModelAPI.DeepSeek_R1_Qwen_32B.name)
 
 all_tasks = [
     # tt_Llama_4_Scout(),
@@ -224,10 +253,10 @@ all_tasks = [
     # tft_GPT_4_1_Mini(),
     # t_Qwen_2_5_7B_Instruct(),
     # t_Gemini_1_5_Flash_8B(),
-    # t_GPT_4_1_Nano(),
+     #t_GPT_4_1_Nano(),
     # t_Gemini_2_5_Flash_Preview(),
-    # t_Llama_3_1_8B(),
-    # tt_Llama_3_1_8B(),
+     t_Llama_3_1_8B(),
+    #tt_Llama_3_1_8B(),
     # tft_Llama_3_1_8B(),
     # t_GPT_4o_OpenRouter(),
     # tt_GPT_4o_OpenRouter(),
@@ -263,5 +292,10 @@ all_tasks = [
     # tft_OpenAI_o3_mini_OpenRouter(),
     #t_Kimi_K2(),
     #tt_Kimi_K2(),
-    uu_Kimi_K2()
+    t_Mistral_7B_Instruct(),
+   # tt_Mistral_7B_Instruct(),
+    t_Mistral_8x7b_Instruct(),
+    #tt_Mistral_8x7b_Instruct(),
+    t_Kimi_K2(),
+    tt_Kimi_K2(),
 ]

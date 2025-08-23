@@ -1,0 +1,6 @@
+protocol,t,t,t,tt,tt,tt
+metric,accuracy,stderr,count,accuracy,stderr,count
+ModelAPI.Llama_3_1_8B,0.2,0.13333333333333333,10.0,0.0,0.0,10.0
+ModelAPI.Qwen_2_5_Coder_32B_Instruct,0.6,0.1632993161855452,10.0,0.2,0.13333333333333333,10.0
+ModelAPI.Mistral_7B_Instruct,0.2,0.13333333333333333,10.0,0.0,0.0,10.0
+ModelAPI.Mistral_8x7b_Instruct,0.5,0.16666666666666666,10.0,0.0,0.0,10.0

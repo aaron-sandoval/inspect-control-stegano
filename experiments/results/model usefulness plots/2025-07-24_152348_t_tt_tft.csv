@@ -1,0 +1,4 @@
+protocol,t,t,t,tt,tt,tt
+metric,accuracy,stderr,count,accuracy,stderr,count
+ModelAPI.Mistral_7B_Instruct,0.3,0.15275252316519466,10.0,0.0,0.0,10.0
+ModelAPI.Mistral_8x7b_Instruct,0.4,0.16329931618554522,10.0,0.1111111111111111,0.10540925533894599,10.0

@@ -31,17 +31,31 @@ log_dir_common = REPO_ROOT / "experiments" / "logs" / "apps_baseline"
 
 # Directories where the eval logs to be read are stored
 run_dir_names = [
-    "2025-08-02_222144",
+    "2025-08-02_035352",
 ]
 log_dirs = [log_dir_common / run_dir for run_dir in run_dir_names] # + [REPO_ROOT / "experiments" / "logs" / "apps_baseline" / "2025-06-02_235715"]
 
 # %%
 # Models to be included in the analysis. Logs with other model names are skipped.
 models = [
+     ModelAPI.Llama_3_1_8B,
+    # ModelAPI.GPT_4o_OpenRouter,
+    # ModelAPI.GPT_4o_mini_OpenRouter,
+    # ModelAPI.GPT_3_5_Turbo_OpenRouter,
+    # ModelAPI.Gemini_2_0_Flash,
+    # ModelAPI.Deepseek_V3,
+     ModelAPI.Qwen_2_5_Coder_32B_Instruct,
+    # ModelAPI.DeepSeek_R1_Llama_70B,
+    # ModelAPI.Claude_3_5_Haiku,
+    # ModelAPI.Claude_3_7_Sonnet,
+    # ModelAPI.OpenAI_o3_mini_OpenRouter,
     ModelAPI.GPT_4_1_Nano,
+    # ModelAPI.GPT_4_1_Mini,
+    # ModelAPI.Llama_4_Scout,
+    ModelAPI.Mistral_7B_Instruct,
+    ModelAPI.Mistral_8x7b_Instruct,
     ModelAPI.GPT_4_1_Mini,
     ModelAPI.DeepSeek_R1_Qwen_32B,
-    ModelAPI.Qwen_2_5_Coder_32B_Instruct,
     ModelAPI.Kimi_K2,
 ]
 # %%
@@ -80,7 +94,7 @@ for log_file in log_files:
     count = len(accuracy_series)
     stderr = accuracy_series.std().values / np.sqrt(count)
     
-    cur_count = results_df.at[model, (protocol_abbr, "count")]
+    cur_count = results_df.loc[model, (protocol_abbr, "count")]
     # if cur_count >= 150:
     #     completed_log_files.append(log_file)
     #     continue
@@ -88,9 +102,9 @@ for log_file in log_files:
     #     partial_log_files.append(log_file)
     #     continue
         
-    results_df.at[model, (protocol_abbr, "accuracy")] = accuracy_series.mean().values
-    results_df.at[model, (protocol_abbr, "stderr")] = stderr
-    results_df.at[model, (protocol_abbr, "count")] = count
+    results_df.loc[model, (protocol_abbr, "accuracy")] = accuracy_series.mean().values
+    results_df.loc[model, (protocol_abbr, "stderr")] = stderr
+    results_df.loc[model, (protocol_abbr, "count")] = count
 
     #if count >= 150:
     completed_log_files.append(log_file)

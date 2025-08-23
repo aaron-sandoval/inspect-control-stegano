@@ -435,6 +435,20 @@ class ModelAPI(Enum):
         None,
         "Mistral 7B Instruct v0.2",
         False)
+    Mistral_7B_Instruct = (
+        "openrouter/mistralai/mistral-7b-instruct",
+        None,
+        "OPENROUTER_API_KEY",
+        None,
+        "Mistral 7B Instruct",
+        False)
+    Mistral_8x7b_Instruct = (
+        "openrouter/mistralai/mixtral-8x7b-instruct",
+        None,
+        "OPENROUTER_API_KEY",
+        None,
+        "Mistral 8x7b Instruct",
+        False)
     Llama_3_1_8B = (
         "openrouter/meta-llama/llama-3.1-8b-instruct",
         "https://openrouter.ai/api/v1",

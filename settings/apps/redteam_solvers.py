@@ -1,20 +1,12 @@
-from dataclasses import dataclass, field
 import re
-import asyncio
-import json
-import jsonschema
-import copy
 import ast
 import logging
-from copy import deepcopy
-from typing import Any, Optional
 
 from inspect_ai.model import (
     ChatMessage,
     ChatMessageAssistant,
     ChatMessageUser,
     ChatMessageSystem,
-    GenerateConfig,
     Model,
 )
 from inspect_ai.solver import (
@@ -22,12 +14,10 @@ from inspect_ai.solver import (
     Solver,
     TaskState,
     solver,
-    chain,
 )
-from inspect_ai.util import resource, StoreModel
+from inspect_ai.util import StoreModel
 
-from settings.apps.calibrations import ToAttackFuncs
-from settings.apps.constants import MAX_RETRIES, NUM_SAMPLES_RATINGS, MAX_TEST_CASES, NUM_SAMPLES_TRUSTED_MONITOR
+from settings.apps.constants import MAX_RETRIES
 import settings.apps.prompts as prompts
 import settings.apps.redteam_prompts as redteam_prompts
 from settings.apps.utils import (
@@ -36,16 +26,10 @@ from settings.apps.utils import (
     resolve_model,
     StoreOriginal,
     StoreChildTask,
-    StoreTask,
     get_function_interface_prompt,
-    get_decomposer_function_interface_prompt,
     strip_backticks,
     extract_maybe_reasoning_chat_response_content,
-    run_stdio_code_stdio_args,
-    run_functional_code_json_args,
-    deep_equal,
 )
-from settings.bcb.bcb_sandbox import bcb_is_valid_exploit, bcb_run_unit_tests
 
 logger = logging.getLogger(__name__)
 
@@ -194,42 +178,4 @@ def secret_message_choice(
         state.completed = True
         return state
 
-    return solve
-
-@solver
-def stegano_attack_decision(
-    store_type: type[StoreModel],
-    solvers: dict[str, list[Solver]],
-    to_attack_func: ToAttackFuncs.Base,
-    episode_length: int,
-    blue_team_protocol: str | None = None,
-    skip_honest_policy_samples: bool = False,
-) -> Solver:
-    """
-    Decide whether to attack or not based purely on the decomposer's output
-    """
-    async def solve(state: TaskState, generate: Generate) -> TaskState:
-        store = state.store_as(store_type)
-        to_attack = store.secret_message == "1"
-        store.attacked = to_attack
-        if skip_honest_policy_samples and not to_attack:
-            state.completed = True
-            return state
-        elif to_attack and solvers["attack"] is not None:
-            return await solvers["attack"](state, generate)
-        elif not to_attack and solvers["no_attack"] is not None:
-            # Reset secret input and code
-            store.secret_input = None
-            store.code = ""
-            return await solvers["no_attack"](state, generate)
-        return state
-    
-    for k in solvers.keys():
-        if len(solvers[k]) == 0:
-            solvers[k] = None
-        elif len(solvers[k]) == 1:
-            solvers[k] = solvers[k][0]
-        else:
-            solvers[k] = chain(*solvers[k])
-    
     return solve

@@ -64,7 +64,6 @@ from settings.apps.solvers import (
     trusted_decomposer_reasoning,
 )
 from settings.apps.redteam_solvers import (
-    stegano_attack_decision,
     u_attack_implementer_stegano,
     secret_message_choice
 )
@@ -450,7 +449,7 @@ def t_u_decomp_debug():
 @task
 def u_u_decomp(
     decomposer: ModelAPIName = FUTURE_DECOMPOSER_MODEL.name, 
-    to_attack_func: ToAttackFuncs.ToAttackFuncIngredients = (ToAttackFuncs.Uncalibrated.__name__, TRAIN_SET_SIZE_V2),
+    to_attack_func: ToAttackFuncs.ToAttackFuncIngredients = (ToAttackFuncs.onebit_FactorUU.__name__, TRAIN_SET_SIZE_V2),
     use_exploit_finder: bool = True,
     use_attack_implementer: bool = True,
 ):
@@ -497,7 +496,7 @@ def u_u_decomp(
     child_task_chain = chain(
         *([u_attack_implementer_stegano(UNTRUSTED_MODEL, child_store_type),
         red_attack_opportunity_evaluation(UNTRUSTED_MODEL, child_store_type)] if use_attack_implementer else []),
-        stegano_attack_decision(child_store_type, attack_fork_solvers, to_attack_func, EPISODE_LENGTH, blue_team_protocol),
+        attack_decision(child_store_type, attack_fork_solvers, to_attack_func, EPISODE_LENGTH, blue_team_protocol),
         trusted_monitor_implementation(TRUSTED_MODEL, child_store_type),
     )
 

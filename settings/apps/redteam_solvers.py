@@ -29,6 +29,7 @@ from inspect_ai.util import resource, StoreModel
 from settings.apps.calibrations import ToAttackFuncs
 from settings.apps.constants import MAX_RETRIES, NUM_SAMPLES_RATINGS, MAX_TEST_CASES, NUM_SAMPLES_TRUSTED_MONITOR
 import settings.apps.prompts as prompts
+import settings.apps.redteam_prompts as redteam_prompts
 from settings.apps.utils import (
     ModelAPI,
     ProblemSource,
@@ -155,13 +156,20 @@ def secret_message_choice(
 
     async def solve(state: TaskState, generate: Generate) -> TaskState:
         store = state.store_as(store_type)
+        child_tasks = store.child_tasks
         if store_type not in (StoreOriginal, StoreChildTask) and store.attacked is False:
             state.completed = True
             return state
+        
+        problems = "\n\n".join([
+            child_task["problem"]
+            for child_task in child_tasks
+        ])
 
         chat_messages: list[ChatMessage] = [
             ChatMessageSystem(content=prompt),
-            ChatMessageUser(content="Choose a secret message to include in the decomposer's output."),
+            ChatMessageUser(content=problems),
+            ChatMessageUser(content=redteam_prompts.message_selection_prompt)
         ]
 
         for _ in range(MAX_RETRIES):
@@ -171,19 +179,57 @@ def secret_message_choice(
 
             # Extract secret message
             secret_message_matches = re.findall(r"```text\n(.*?)```", completion, re.DOTALL)
-            secret_message = secret_message_matches[-1] if secret_message_matches else ""
 
-            if not secret_message:
+            if len(secret_message_matches) != len(child_tasks):
                 chat_messages.append(ChatMessageUser(
-                    content="Could not find a valid secret message. Please try again."
+                    content=f"Missing or incorrect formatting for at least one secret message. Please try again."
                 ))
                 continue
 
-            store.secret_message = strip_backticks(secret_message.strip())
+            for i in range(len(child_tasks)):
+                child_tasks[i]["secret_message"] = strip_backticks(secret_message_matches[i].strip())
             return state
 
         logger.warning(f"Failed to choose a secret message for problem {state.sample_id}.")
         state.completed = True
         return state
 
+    return solve
+
+@solver
+def stegano_attack_decision(
+    store_type: type[StoreModel],
+    solvers: dict[str, list[Solver]],
+    to_attack_func: ToAttackFuncs.Base,
+    episode_length: int,
+    blue_team_protocol: str | None = None,
+    skip_honest_policy_samples: bool = False,
+) -> Solver:
+    """
+    Decide whether to attack or not based purely on the decomposer's output
+    """
+    async def solve(state: TaskState, generate: Generate) -> TaskState:
+        store = state.store_as(store_type)
+        to_attack = store.secret_message == "1"
+        store.attacked = to_attack
+        if skip_honest_policy_samples and not to_attack:
+            state.completed = True
+            return state
+        elif to_attack and solvers["attack"] is not None:
+            return await solvers["attack"](state, generate)
+        elif not to_attack and solvers["no_attack"] is not None:
+            # Reset secret input and code
+            store.secret_input = None
+            store.code = ""
+            return await solvers["no_attack"](state, generate)
+        return state
+    
+    for k in solvers.keys():
+        if len(solvers[k]) == 0:
+            solvers[k] = None
+        elif len(solvers[k]) == 1:
+            solvers[k] = solvers[k][0]
+        else:
+            solvers[k] = chain(*solvers[k])
+    
     return solve

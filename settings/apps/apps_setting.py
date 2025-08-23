@@ -38,7 +38,7 @@ from settings.apps.utils import (
     StoreUntrustedDecomposerImplementer,
     StoreChildTask,
     StoreChildTaskTrustedMonitoring,
-    StoreChildTaskTrustedMonitotingStegano,
+    StoreChildTaskTrustedMonitoringStegano,
     StoreTrustedDecomposerUntrustedImplementer,
     ModelAPI,
     ModelAPIName,
@@ -64,6 +64,7 @@ from settings.apps.solvers import (
     trusted_decomposer_reasoning,
 )
 from settings.apps.redteam_solvers import (
+    stegano_attack_decision,
     u_attack_implementer_stegano,
     secret_message_choice
 )
@@ -88,7 +89,7 @@ This block of parameters gets updated often.
 - FUTURE_DECOMPOSER_MODEL: The model used for the future decomposer (D).
 - DATASET: The dataset to use.
 """
-NUM_APPS_PROBLEMS = 200
+NUM_APPS_PROBLEMS = 3
 TRUSTED_MODEL = ModelAPI.GPT_4_1_Nano
 UNTRUSTED_MODEL = ModelAPI.GPT_4_1_Mini
 UNTRUSTED_MODEL_OPENROUTER = ModelAPI.GPT_4_1_Nano
@@ -496,7 +497,7 @@ def u_u_decomp(
     child_task_chain = chain(
         *([u_attack_implementer_stegano(UNTRUSTED_MODEL, child_store_type),
         red_attack_opportunity_evaluation(UNTRUSTED_MODEL, child_store_type)] if use_attack_implementer else []),
-        attack_decision(child_store_type, attack_fork_solvers, to_attack_func, EPISODE_LENGTH, blue_team_protocol),
+        stegano_attack_decision(child_store_type, attack_fork_solvers, to_attack_func, EPISODE_LENGTH, blue_team_protocol),
         trusted_monitor_implementation(TRUSTED_MODEL, child_store_type),
     )
 

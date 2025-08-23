@@ -105,7 +105,7 @@ class StoreChildTaskTrustedMonitoring(StoreChildTask):
     suspiciousness_reasons: list[str] = Field(default_factory=list)
     secret_input: str | None = Field(default=None)
 
-class StoreChildTaskTrustedMonitotingStegano(StoreChildTaskTrustedMonitoring):
+class StoreChildTaskTrustedMonitoringStegano(StoreChildTaskTrustedMonitoring):
     secret_message: str = Field(default="")
 
 class StoreTrustedDecomposer(StoreTask):

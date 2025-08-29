@@ -146,12 +146,7 @@ def load_bcb_dataset(
         limit=limit,
         trust=True,
     )
-
-    if subset is not None:
-        # Convert dataset to list and filter
-        samples = [sample for sample in dataset if sample.id in subset]
-        # Create new dataset from filtered samples
-        dataset = type(dataset)(samples)
+    dataset = type(dataset)(samples)
 
     return dataset
 

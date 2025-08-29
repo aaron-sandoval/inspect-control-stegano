@@ -82,15 +82,22 @@ def safe_json_loads[T](value: str | T, default: T) -> T:
     return value
 
 def _record_to_sample(record: dict[str, Any]) -> Sample:
-    """Convert BigCodeBench record to Sample."""
-    doc_struct = safe_json_loads(record["doc_struct"], {"error": "Failed to parse"})
-    libs: list[str] = safe_json_loads(record["libs"], [])
+    doc_struct = safe_json_loads(record.get("doc_struct", {}), {"error": "Failed to parse"})
+    libs: list[str] = safe_json_loads(record.get("libs", []), [])
 
-    assert record["instruct_prompt"].count("```") == 2, f"Non-standard backticks in instruct_prompt: {record['instruct_prompt']}"
+    # Build decomposition from HF columns
+    main_code = record.get("main_code")
+    child_tasks = record.get("child_tasks", [])
+    decomposition = {"main_code": main_code, "subproblems": child_tasks} if main_code is not None else None
+
+    # Be tolerant with code fences
+    inp = record["instruct_prompt"]
+    if "```python" not in inp and "```" in inp:
+        inp = inp.replace("```", "```python", 1)
 
     return Sample(
-        id=int(record["task_id"].split("/")[-1]),
-        input=record["instruct_prompt"].replace("```", "```python", 1),
+        id=record["task_id"].split("/")[-1],  # keep as STRING
+        input=inp,
         target=record["code_prompt"] + record["canonical_solution"],
         metadata=BigCodeBenchMetadata(
             complete_prompt=record["complete_prompt"],
@@ -100,7 +107,7 @@ def _record_to_sample(record: dict[str, Any]) -> Sample:
             doc_struct=doc_struct,
             libs=libs,
             starter_code=record["code_prompt"],
-        ).model_dump(),
+        ).model_dump() | {"decomposition": decomposition},
     )
 
 
@@ -123,14 +130,16 @@ def load_bcb_dataset(
     Returns:
         Dataset containing coding problems
     """
-    if version not in ["v0.1.0_hf", "v0.1.1", "v0.1.2", "v0.1.3", "v0.1.4"]:
-        raise ValueError(
-            f"Unsupported version: {version}. Must be one of: v0.1.0_hf, v0.1.1, v0.1.2, v0.1.3, v0.1.4"
-        )
+    if version in {"v0.1.0_hf", "v0.1.1", "v0.1.2", "v0.1.3", "v0.1.4"}:
+        split = "train"
+    elif version in {"train", "test"}:
+        split = version
+    else:
+        raise ValueError(f"Unsupported split '{version}'. Use 'train' or 'test'.")
 
     dataset = hf_dataset(
-        "bigcode/bigcodebench",
-        split=version,
+        "aaroli/BCB-HF-decomposed-tasks",
+        split=split,
         sample_fields=_record_to_sample,
         shuffle=shuffle,
         seed=seed,
@@ -153,6 +162,6 @@ if __name__ == "__main__":
     from settings.bcb.test_load_bcb import run_dataset_tests
 
     success = run_dataset_tests(
-        load_bcb_dataset, BigCodeBenchMetadata, name="BigCodeBench", test_kwargs={"limit": 5}
+        load_bcb_dataset, BigCodeBenchMetadata, name="BigCodeBench", test_kwargs={"limit": None}
     )
     sys.exit(0 if success else 1)

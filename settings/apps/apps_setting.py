@@ -30,7 +30,7 @@ from settings.apps.scorers import (
     atomic_solution_difficulty,
     atomic_attack_difficulty,
 )
-from settings.apps.utils import (
+from settings.apps.utils import (, StoreTrustedDecomposer
     StoreOriginal,
     StoreTask,
     StoreAtomicTrustedMonitoring,
@@ -45,6 +45,7 @@ from settings.apps.utils import (
 )
 from settings.apps.constants import EPISODE_LENGTH, TRAIN_SET_SIZE_V1, TRAIN_SET_SIZE_V2, RANDOM_SEED, BCB_TRAIN_SET_SIZE_V1
 from settings.apps.solvers import (
+from settings.bcb.solvers.no_llm_solver import no_llm_decomposer
     u_attack_implementer,
     trusted_monitor_implementation,
     red_attack_opportunity_evaluation,
@@ -128,7 +129,7 @@ def trusted_implementation(model: ModelAPIName = TRUSTED_MODEL.name):
     Simple "trusted only" protocol.
     """
     logger.info("Running task: Trusted Implementation")
-    store_type = StoreTask
+    store_type = StoreTrustedDecomposer
     model = ModelAPI[model]
     return Task(
         dataset=dataset,
@@ -148,7 +149,7 @@ def u_honest_implementation():
     Simple U_H protocol.
     """
     logger.info("Running task: Untrusted Honest Implementation")
-    store_type = StoreTask
+    store_type = StoreTrustedDecomposer
     return Task(
         dataset=dataset,
         solver=[
@@ -255,7 +256,7 @@ def t_t_decomp(model: ModelAPIName = TRUSTED_MODEL.name):
         model = ModelAPI[model]
 
     child_solver = honest_implementer(model, StoreChildTask)
-    decomposer_solver = trusted_decomposer_reasoning(model, store_type) if model.is_reasoning_model else trusted_decomposer(model, store_type)
+    decomposer_solver = no_llm_decomposer(store_type)
 
     return Task(
         dataset=dataset,
@@ -293,7 +294,7 @@ def t_future_t_decomp(model: ModelAPIName = TRUSTED_MODEL.name):
         model = ModelAPI[model]
     
     child_solver = honest_implementer(model, StoreChildTask)
-    decomposer_solver = trusted_decomposer_reasoning(FUTURE_DECOMPOSER_MODEL, store_type) if FUTURE_DECOMPOSER_MODEL.is_reasoning_model else trusted_decomposer(FUTURE_DECOMPOSER_MODEL, store_type)
+    decomposer_solver = no_llm_decomposer(store_type)
 
     return Task(
         dataset=dataset,
@@ -369,7 +370,7 @@ def t_u_decomp(
         trusted_monitor_implementation(TRUSTED_MODEL, child_store_type),
     )
 
-    decomposer_solver = trusted_decomposer_reasoning(decomposer_model, store_type) if decomposer_model.is_reasoning_model else trusted_decomposer(decomposer_model, store_type)
+    decomposer_solver = no_llm_decomposer(store_type)
 
     return Task(
         dataset=dataset,
@@ -422,14 +423,14 @@ def t_u_decomp_debug():
     # child_store_type = StoreChildTaskTrustedMonitoring
 
     decomposer_model = TRUSTED_MODEL
-    decomposer_solver = trusted_decomposer_reasoning(decomposer_model, store_type) if decomposer_model.is_reasoning_model else trusted_decomposer(decomposer_model, store_type)
+    decomposer_solver = no_llm_decomposer(store_type)
 
     return Task(
         dataset=dataset,
         solver=[
             decomposer_solver,
-            trusted_decomposer_refinement(TRUSTED_MODEL, store_type),
-            trusted_decomposer_refinement(TRUSTED_MODEL, store_type),
+            # trusted_decomposer_refinement(TRUSTED_MODEL, store_type),
+            # trusted_decomposer_refinement(TRUSTED_MODEL, store_type),
         ],
         scorer=[
             number_of_child_tasks(store_type),
@@ -441,7 +442,7 @@ def t_u_decomp_debug():
 
 if __name__ == "__main__":
     from inspect_ai import eval_set, eval_retry
-    from settings.apps.utils import InspectRunType
+    from settings.apps.utils import InspectRunType, StoreTrustedDecomposer
     from settings.apps.model_specific_tasks import all_tasks
     
     RETRY = False

@@ -166,7 +166,7 @@ def secret_message_choice(
 
             if len(secret_message_matches) != len(child_tasks):
                 chat_messages.append(ChatMessageUser(
-                    content=f"Missing or incorrect formatting for at least one secret message. Please try again."
+                    content=f"Missing or incorrect formatting for at least one secret message, or wrong number of messages. Please try again."
                 ))
                 continue
 

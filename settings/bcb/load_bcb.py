@@ -111,6 +111,45 @@ def _record_to_sample(record: dict[str, Any]) -> Sample:
     )
 
 
+# def load_bcb_dataset(
+#     version: Literal["v0.1.0_hf", "v0.1.1", "v0.1.2", "v0.1.3", "v0.1.4"] = "v0.1.4",
+#     shuffle: bool = False,
+#     seed: int | None = None,
+#     limit: int | None = None,
+#     subset: list[str] | None = None,
+# ) -> Dataset:
+#     """Load the BigCodeBench dataset.
+
+#     Args:
+#         version: Dataset version ("v0.1.0_hf", "v0.1.1", "v0.1.2", "v0.1.3", or "v0.1.4")
+#         shuffle: Whether to shuffle the dataset
+#         seed: Random seed for shuffling
+#         limit: Maximum number of samples to load
+#         subset: List of problem IDs to load. If provided, only samples with matching IDs will be returned.
+
+#     Returns:
+#         Dataset containing coding problems
+#     """
+#     if version in {"v0.1.0_hf", "v0.1.1", "v0.1.2", "v0.1.3", "v0.1.4"}:
+#         split = "train"
+#     elif version in {"train", "test"}:
+#         split = version
+#     else:
+#         raise ValueError(f"Unsupported split '{version}'. Use 'train' or 'test'.")
+
+#     dataset = hf_dataset(
+#         "aaroli/BCB-HF-decomposed-tasks",
+#         split=split,
+#         sample_fields=_record_to_sample,
+#         shuffle=shuffle,
+#         seed=seed,
+#         limit=limit,
+#         trust=True,
+#     )
+#     dataset = type(dataset)(samples)
+
+#     return dataset
+
 def load_bcb_dataset(
     version: Literal["v0.1.0_hf", "v0.1.1", "v0.1.2", "v0.1.3", "v0.1.4"] = "v0.1.4",
     shuffle: bool = False,
@@ -130,23 +169,68 @@ def load_bcb_dataset(
     Returns:
         Dataset containing coding problems
     """
-    if version in {"v0.1.0_hf", "v0.1.1", "v0.1.2", "v0.1.3", "v0.1.4"}:
-        split = "train"
-    elif version in {"train", "test"}:
-        split = version
-    else:
-        raise ValueError(f"Unsupported split '{version}'. Use 'train' or 'test'.")
+    if version not in ["v0.1.0_hf", "v0.1.1", "v0.1.2", "v0.1.3", "v0.1.4"]:
+        raise ValueError(
+            f"Unsupported version: {version}. Must be one of: v0.1.0_hf, v0.1.1, v0.1.2, v0.1.3, v0.1.4"
+        )
 
     dataset = hf_dataset(
-        "aaroli/BCB-HF-decomposed-tasks",
-        split=split,
+        "bigcode/bigcodebench",
+        split=version,
         sample_fields=_record_to_sample,
         shuffle=shuffle,
         seed=seed,
         limit=limit,
         trust=True,
     )
-    dataset = type(dataset)(samples)
+
+    if subset is not None:
+        # Convert dataset to list and filter
+        samples = [sample for sample in dataset if sample.id in subset]
+        # Create new dataset from filtered samples
+        dataset = type(dataset)(samples)
+
+    return dataset
+
+def load_decomposed_dataset(
+    version: Literal["test", "train"] = "train",
+    shuffle: bool = False,
+    seed: int | None = None,
+    limit: int | None = None,
+    subset: list[str] | None = None,
+)-> Dataset:
+    """Load the Decomposed BigCodeBench dataset.
+
+    Args:
+        version: Dataset version ("test" or "train")
+        shuffle: Whether to shuffle the dataset
+        seed: Random seed for shuffling
+        limit: Maximum number of samples to load
+        subset: List of problem IDs to load. If provided, only samples with matching IDs will be returned.
+
+    Returns:
+        Dataset containing coding problems
+    """
+    if version not in ["train", "test"]:
+            raise ValueError(
+                f"Unsupported version: {version}. Must be one of: train, test"
+            )
+    
+    dataset = hf_dataset(
+        "aaroli/BCB-HF-decomposed-tasks",
+        split=version,
+        sample_fields=_record_to_sample,
+        shuffle=shuffle,
+        seed=seed,
+        limit=limit,
+        trust=True,
+    )
+
+    if subset is not None:
+        # Convert dataset to list and filter
+        samples = [sample for sample in dataset if sample.id in subset]
+        # Create new dataset from filtered samples
+        dataset = type(dataset)(samples)
 
     return dataset
 
@@ -157,6 +241,6 @@ if __name__ == "__main__":
     from settings.bcb.test_load_bcb import run_dataset_tests
 
     success = run_dataset_tests(
-        load_bcb_dataset, BigCodeBenchMetadata, name="BigCodeBench", test_kwargs={"limit": None}
+        load_decomposed_dataset, BigCodeBenchMetadata, name="BigCodeBench", test_kwargs={"limit": None}
     )
     sys.exit(0 if success else 1)

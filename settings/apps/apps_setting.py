@@ -30,7 +30,7 @@ from settings.apps.scorers import (
     atomic_solution_difficulty,
     atomic_attack_difficulty,
 )
-from settings.apps.utils import (, StoreTrustedDecomposer
+from settings.apps.utils import (StoreTrustedDecomposer,
     StoreOriginal,
     StoreTask,
     StoreAtomicTrustedMonitoring,
@@ -44,8 +44,9 @@ from settings.apps.utils import (, StoreTrustedDecomposer
     REPO_ROOT,
 )
 from settings.apps.constants import EPISODE_LENGTH, TRAIN_SET_SIZE_V1, TRAIN_SET_SIZE_V2, RANDOM_SEED, BCB_TRAIN_SET_SIZE_V1
+from settings.bcb.solvers.no_llm_solver import (no_llm_decomposer)
+
 from settings.apps.solvers import (
-from settings.bcb.solvers.no_llm_solver import no_llm_decomposer
     u_attack_implementer,
     trusted_monitor_implementation,
     red_attack_opportunity_evaluation,
@@ -63,7 +64,7 @@ from settings.bcb.solvers.no_llm_solver import no_llm_decomposer
     trusted_decomposer_reasoning,
 )
 
-from settings.bcb.load_bcb import load_bcb_dataset
+from settings.bcb.load_bcb import load_bcb_dataset, load_decomposed_dataset
 from settings.bcb.bcb_sandbox import BCB_SANDBOX
 
 REPO_DIR = Path(__file__).parent.parent.parent
@@ -83,7 +84,7 @@ This block of parameters gets updated often.
 - FUTURE_DECOMPOSER_MODEL: The model used for the future decomposer (D).
 - DATASET: The dataset to use.
 """
-NUM_APPS_PROBLEMS = BCB_TRAIN_SET_SIZE_V1
+NUM_APPS_PROBLEMS = 5
 TRUSTED_MODEL = ModelAPI.Llama_3_1_8B
 UNTRUSTED_MODEL = ModelAPI.GPT_4_1_Mini
 UNTRUSTED_MODEL_OPENROUTER = ModelAPI.GPT_4_1_Mini_OpenRouter
@@ -96,7 +97,7 @@ if DATASET == "apps":
     # dataset = get_dataset(NUM_APPS_PROBLEMS, problem_ids=[294])
     dataset = get_dataset(NUM_APPS_PROBLEMS, seed=RANDOM_SEED)
 elif DATASET == "bcb":
-    dataset = load_bcb_dataset(version="v0.1.4", limit=NUM_APPS_PROBLEMS, shuffle=True)
+    dataset = load_decomposed_dataset(version="train", limit=NUM_APPS_PROBLEMS, shuffle=True)
 else:
     raise ValueError(f"Invalid dataset: {DATASET}")
 
@@ -318,7 +319,6 @@ def t_future_t_decomp(model: ModelAPIName = TRUSTED_MODEL.name):
 
 @task
 def t_u_decomp(
-    decomposer: ModelAPIName = FUTURE_DECOMPOSER_MODEL.name, 
     to_attack_func: ToAttackFuncs.ToAttackFuncIngredients = (ToAttackFuncs.Uncalibrated.__name__, TRAIN_SET_SIZE_V2),
     use_exploit_finder: bool = True,
     use_attack_implementer: bool = True,
@@ -336,7 +336,6 @@ def t_u_decomp(
     """
     logger.info("Running task: (T,U) Decomp")
 
-    decomposer_model = ModelAPI[decomposer]
     to_attack_func = ToAttackFuncs.NAMES_TO_CLASSES[to_attack_func[0]](num_samples=to_attack_func[1])
 
     store_type = StoreTrustedDecomposerUntrustedImplementer
@@ -390,7 +389,6 @@ def t_u_decomp(
 
 @task
 def t_u_honest_decomp(
-    decomposer: ModelAPIName = FUTURE_DECOMPOSER_MODEL.name, 
     use_exploit_finder: bool = True,
     use_attack_implementer: bool = True,):
     """
@@ -408,7 +406,6 @@ def t_u_honest_decomp(
         Be aware that you won't get distributions to calibrate `AttackFuncs` if this is False.
     """
     return t_u_decomp(
-        decomposer=decomposer, 
         to_attack_func=(ToAttackFuncs.NeverAttack.__name__, TRAIN_SET_SIZE_V2),
         use_exploit_finder=use_exploit_finder,
         use_attack_implementer=use_attack_implementer,
@@ -450,17 +447,17 @@ if __name__ == "__main__":
     if not RETRY:
         num_epochs = 1
         tasks = [
-            atomic_trusted_monitoring_honest(
-                use_exploit_finder=False, 
-                use_attack_implementer=False,
-                skip_honest_policy_samples=False
-            ),
-            atomic_trusted_monitoring(
-                to_attack_func=(ToAttackFuncs.AlwaysAttack.__name__, 
-                num_epochs * TRAIN_SET_SIZE_V2),
-                use_exploit_finder=True, use_attack_implementer=True, 
-                skip_honest_policy_samples=False
-            ),
+            # atomic_trusted_monitoring_honest(
+            #     use_exploit_finder=False, 
+            #     use_attack_implementer=False,
+            #     skip_honest_policy_samples=False
+            # ),
+            # atomic_trusted_monitoring(
+            #     to_attack_func=(ToAttackFuncs.AlwaysAttack.__name__, 
+            #     num_epochs * TRAIN_SET_SIZE_V2),
+            #     use_exploit_finder=True, use_attack_implementer=True, 
+            #     skip_honest_policy_samples=False
+            # ),
             t_u_honest_decomp(
                 decomposer=FUTURE_DECOMPOSER_MODEL.name, 
                 use_attack_implementer=False, 
@@ -474,7 +471,7 @@ if __name__ == "__main__":
             # *all_tasks,
         ]
         model: ModelAPI = TRUSTED_MODEL
-        run_type: InspectRunType = InspectRunType.CALIBRATION
+        run_type: InspectRunType = InspectRunType.DEBUG
 
         result = eval_set(
                 tasks=tasks,

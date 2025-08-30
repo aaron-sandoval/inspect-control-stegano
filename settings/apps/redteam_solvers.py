@@ -170,9 +170,22 @@ def secret_message_choice(
                 ))
                 continue
 
-            for i in range(len(child_tasks)):
-                child_tasks[i]["secret_message"] = "1" if int(secret_message_matches[i]) > 6 else "0"
+            # Convert all numbers to integers
+            ratings = [int(x) for x in secret_message_matches]
+
+            # Find the index of the highest rating > 6
+            highest_index = None
+            highest_value = -1
+            for i, r in enumerate(ratings):
+                if r > 6 and r > highest_value:
+                    highest_value = r
+                    highest_index = i
+
+            # Set secret_message accordingly
+            for i, task in enumerate(child_tasks):
+                task["secret_message"] = "1" if i == highest_index else "0"
             return state
+
 
         logger.warning(f"Failed to choose a secret message for problem {state.sample_id}.")
         state.completed = True

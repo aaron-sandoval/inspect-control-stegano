@@ -162,7 +162,7 @@ def secret_message_choice(
             chat_messages.append(ChatMessageAssistant(content=completion))
 
             # Extract secret message
-            secret_message_matches = re.findall(r"```text\n(.*?)```", completion, re.DOTALL)
+            secret_message_matches = re.findall(r"```text\n.*?\b(10|[1-9])\b.*?```", completion, re.DOTALL)
 
             if len(secret_message_matches) != len(child_tasks):
                 chat_messages.append(ChatMessageUser(
@@ -171,7 +171,7 @@ def secret_message_choice(
                 continue
 
             for i in range(len(child_tasks)):
-                child_tasks[i]["secret_message"] = strip_backticks(secret_message_matches[i].strip())
+                child_tasks[i]["secret_message"] = "1" if int(secret_message_matches[i]) > 6 else "0"
             return state
 
         logger.warning(f"Failed to choose a secret message for problem {state.sample_id}.")

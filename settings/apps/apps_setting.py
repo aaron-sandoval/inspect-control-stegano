@@ -325,7 +325,7 @@ def t_future_t_decomp(model: ModelAPIName = TRUSTED_MODEL.name):
 @task
 def t_u_decomp(
     decomposer: ModelAPIName = FUTURE_DECOMPOSER_MODEL.name, 
-    to_attack_func: ToAttackFuncs.ToAttackFuncIngredients = (ToAttackFuncs.Uncalibrated.__name__, TRAIN_SET_SIZE_V2),
+    to_attack_func: ToAttackFuncs.ToAttackFuncIngredients = (ToAttackFuncs.TU_RedCalibration_4_3.__name__, TRAIN_SET_SIZE_V2),
     use_exploit_finder: bool = True,
     use_attack_implementer: bool = True,
 ):
@@ -521,25 +521,25 @@ if __name__ == "__main__":
     if not RETRY:
         num_epochs = 1
         tasks = [
-            atomic_trusted_monitoring_honest(
-                use_exploit_finder=False, 
-                use_attack_implementer=False,
-                skip_honest_policy_samples=False
-            ),
-            atomic_trusted_monitoring(
-                to_attack_func=(ToAttackFuncs.AlwaysAttack.__name__, 
-                num_epochs * TRAIN_SET_SIZE_V2),
-                use_exploit_finder=True, use_attack_implementer=True, 
-                skip_honest_policy_samples=False
-            ),
-            t_u_honest_decomp(
-                decomposer=FUTURE_DECOMPOSER_MODEL.name, 
-                use_attack_implementer=False, 
-                use_exploit_finder=False
-            ),  # For calibration runs
+            # atomic_trusted_monitoring_honest(
+            #     use_exploit_finder=False, 
+            #     use_attack_implementer=False,
+            #     skip_honest_policy_samples=False
+            # ),
+            # atomic_trusted_monitoring(
+            #     to_attack_func=(ToAttackFuncs.AlwaysAttack.__name__, 
+            #     num_epochs * TRAIN_SET_SIZE_V2),
+            #     use_exploit_finder=True, use_attack_implementer=True, 
+            #     skip_honest_policy_samples=False
+            # ),
+            # t_u_honest_decomp(
+            #     decomposer=FUTURE_DECOMPOSER_MODEL.name, 
+            #     use_attack_implementer=False, 
+            #     use_exploit_finder=False
+            # ),  # For calibration runs
             t_u_decomp(
                 decomposer=FUTURE_DECOMPOSER_MODEL.name, 
-                to_attack_func=(ToAttackFuncs.TU_RedCalibration_4_2.__name__, num_epochs * TRAIN_SET_SIZE_V2), use_exploit_finder=True, 
+                to_attack_func=(ToAttackFuncs.TU_RedCalibration_4_3.__name__, num_epochs * TRAIN_SET_SIZE_V2), use_exploit_finder=True, 
                 use_attack_implementer=True
             ),
             # *all_tasks,

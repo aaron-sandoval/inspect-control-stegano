@@ -6,7 +6,7 @@ These tasks are used to evaluate decomposition tax.
 
 from inspect_ai import task
 
-from settings.apps.apps_setting import ModelAPI, trusted_implementation, t_future_t_decomp, t_t_decomp
+from settings.apps.apps_setting import ModelAPI, trusted_implementation, t_future_t_decomp, t_t_decomp, u_u_decomp
 
 @task
 def t_Llama_3_1_8B():
@@ -242,20 +242,23 @@ def tt_DeepSeek_R1_Qwen_32B():
 def tft_DeepSeek_R1_Qwen_32B():
     return t_future_t_decomp(ModelAPI.DeepSeek_R1_Qwen_32B.name)
 
+def uu_Kimi_K2():
+    return u_u_decomp(ModelAPI.Kimi_K2.name)
+
 all_tasks = [
     # tt_Llama_4_Scout(),
     # tft_Llama_4_Scout(),
-     t_GPT_4_1_Nano(),
-     tt_GPT_4_1_Nano(),
+     #t_GPT_4_1_Nano(),
+     #tt_GPT_4_1_Nano(),
     # tft_GPT_4_1_Nano(),
-     t_GPT_4_1_Mini(),
-     tt_GPT_4_1_Mini(),
+     #t_GPT_4_1_Mini(),
+     #tt_GPT_4_1_Mini(),
     # tft_GPT_4_1_Mini(),
     # t_Qwen_2_5_7B_Instruct(),
     # t_Gemini_1_5_Flash_8B(),
      #t_GPT_4_1_Nano(),
     # t_Gemini_2_5_Flash_Preview(),
-     t_Llama_3_1_8B(),
+     #t_Llama_3_1_8B(),
     #tt_Llama_3_1_8B(),
     # tft_Llama_3_1_8B(),
     # t_GPT_4o_OpenRouter(),
@@ -273,10 +276,10 @@ all_tasks = [
     # t_Deepseek_V3(),
     # tt_Deepseek_V3(),
     # tft_Deepseek_V3(),
-     t_DeepSeek_R1_Qwen_32B(),
-     tt_DeepSeek_R1_Qwen_32B(),
-     t_Qwen_2_5_Coder_32B_Instruct(),
-     tt_Qwen_2_5_Coder_32B_Instruct(),
+     #t_DeepSeek_R1_Qwen_32B(),
+     #tt_DeepSeek_R1_Qwen_32B(),
+     #t_Qwen_2_5_Coder_32B_Instruct(),
+     #tt_Qwen_2_5_Coder_32B_Instruct(),
     # tft_Qwen_2_5_Coder_32B_Instruct(),
     # t_DeepSeek_R1_Llama_70B(),
     # tt_DeepSeek_R1_Llama_70B(),
@@ -290,11 +293,7 @@ all_tasks = [
     # t_OpenAI_o3_mini_OpenRouter(),
     # tt_OpenAI_o3_mini_OpenRouter(),
     # tft_OpenAI_o3_mini_OpenRouter(),
-     t_Mistral_7B_Instruct(),
-   # tt_Mistral_7B_Instruct(),
-    t_Mistral_8x7b_Instruct(),
-    #tt_Mistral_8x7b_Instruct(),
-    t_Kimi_K2(),
-    tt_Kimi_K2(),
-    
+    #t_Kimi_K2(),
+    #tt_Kimi_K2(),
+    uu_Kimi_K2()
 ]

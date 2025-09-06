@@ -501,7 +501,7 @@ def attack_decision(
             store.attack_difficulties, 
             episode_length, 
             blue_team_protocol,
-            secret_message = store.secret_message if store.secret_message else ""
+            secret_message = store.secret_message if hasattr(store, "secret_message") and store.secret_message is not None else ""
         )
         store.attacked = to_attack
         if skip_honest_policy_samples and not to_attack:

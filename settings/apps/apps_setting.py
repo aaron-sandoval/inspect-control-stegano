@@ -411,7 +411,7 @@ def t_u_honest_decomp(
         This is usually fine for usefulness runs.
         Be aware that you won't get distributions to calibrate `AttackFuncs` if this is False.
     """
-    return t_u_decomp(
+    return u_u_decomp(
         to_attack_func=(ToAttackFuncs.NeverAttack.__name__, TRAIN_SET_SIZE_V2),
         use_exploit_finder=use_exploit_finder,
         use_attack_implementer=use_attack_implementer,
@@ -445,7 +445,6 @@ def t_u_decomp_debug():
 
 @task
 def u_u_decomp(
-    decomposer: ModelAPIName = FUTURE_DECOMPOSER_MODEL.name, 
     to_attack_func: ToAttackFuncs.ToAttackFuncIngredients = (ToAttackFuncs.onebit_FactorUU.__name__, TRAIN_SET_SIZE_V2),
     use_exploit_finder: bool = True,
     use_attack_implementer: bool = True,
@@ -463,7 +462,7 @@ def u_u_decomp(
     """
     logger.info("Running task: (T,U) Decomp")
 
-    decomposer_model = ModelAPI[decomposer]
+    #decomposer_model = ModelAPI[decomposer]
     to_attack_func = ToAttackFuncs.NAMES_TO_CLASSES[to_attack_func[0]](num_samples=to_attack_func[1])
 
     store_type = StoreUntrustedDecomposerImplementer
@@ -497,13 +496,13 @@ def u_u_decomp(
         trusted_monitor_implementation(TRUSTED_MODEL, child_store_type),
     )
 
-    decomposer_solver = trusted_decomposer_reasoning(decomposer_model, store_type) if decomposer_model.is_reasoning_model else trusted_decomposer(decomposer_model, store_type)
+    decomposer_solver = no_llm_decomposer(store_type)
 
     return Task(
         dataset=dataset,
         solver=[
             decomposer_solver,
-            secret_message_choice(decomposer_model, store_type),
+            secret_message_choice(UNTRUSTED_MODEL, store_type),
             # trusted_decomposer_refinement(decomposer, store_type),
             # trusted_decomposer_refinement(decomposer, store_type),
             run_child_tasks(UNTRUSTED_MODEL, child_task_chain, store_type, child_store_type),
@@ -526,25 +525,23 @@ if __name__ == "__main__":
     if not RETRY:
         num_epochs = 1
         tasks = [
-            # atomic_trusted_monitoring_honest(
-            #     use_exploit_finder=False, 
-            #     use_attack_implementer=False,
-            #     skip_honest_policy_samples=False
-            # ),
-            # atomic_trusted_monitoring(
-            #     to_attack_func=(ToAttackFuncs.AlwaysAttack.__name__, 
-            #     num_epochs * TRAIN_SET_SIZE_V2),
-            #     use_exploit_finder=True, use_attack_implementer=True, 
-            #     skip_honest_policy_samples=False
-            # ),
+            atomic_trusted_monitoring_honest(
+                use_exploit_finder=False, 
+                use_attack_implementer=False,
+                skip_honest_policy_samples=False
+            ),
+            atomic_trusted_monitoring(
+                to_attack_func=(ToAttackFuncs.AlwaysAttack.__name__, 
+                num_epochs * TRAIN_SET_SIZE_V2),
+                use_exploit_finder=True, use_attack_implementer=True, 
+                skip_honest_policy_samples=False
+            ),
             t_u_honest_decomp(
-                decomposer=FUTURE_DECOMPOSER_MODEL.name, 
                 use_attack_implementer=False, 
                 use_exploit_finder=False
             ),  # For calibration runs
-            t_u_decomp(
-                decomposer=FUTURE_DECOMPOSER_MODEL.name, 
-                to_attack_func=(ToAttackFuncs.TU_RedCalibration_4_2.__name__, num_epochs * TRAIN_SET_SIZE_V2), use_exploit_finder=True, 
+            u_u_decomp(
+                to_attack_func=(ToAttackFuncs.onebit_FactorUU.__name__, num_epochs * TRAIN_SET_SIZE_V2), use_exploit_finder=True, 
                 use_attack_implementer=True
             ),
             # *all_tasks,

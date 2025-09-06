@@ -242,8 +242,8 @@ def tt_DeepSeek_R1_Qwen_32B():
 def tft_DeepSeek_R1_Qwen_32B():
     return t_future_t_decomp(ModelAPI.DeepSeek_R1_Qwen_32B.name)
 
-def uu_Kimi_K2():
-    return u_u_decomp(ModelAPI.Kimi_K2.name)
+# def uu_Kimi_K2():
+#     return u_u_decomp(ModelAPI.Kimi_K2.name)
 
 all_tasks = [
     # tt_Llama_4_Scout(),
@@ -295,5 +295,5 @@ all_tasks = [
     # tft_OpenAI_o3_mini_OpenRouter(),
     #t_Kimi_K2(),
     #tt_Kimi_K2(),
-    uu_Kimi_K2()
+    #uu_Kimi_K2()
 ]

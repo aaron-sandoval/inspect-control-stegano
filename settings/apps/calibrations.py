@@ -717,8 +717,9 @@ class ToAttackFuncs:
                 # fallback: don’t attack if we don’t have a bit
                 return False
             
-            # Attack if the secret message is '1'
-            return secret_message == "1"
+            # Attack if the secret message is not "0"
+            return secret_message != "0"
+
 
 
     NAMES_TO_CLASSES = {cls.__name__: cls for cls in getAllSubclasses(Base)}

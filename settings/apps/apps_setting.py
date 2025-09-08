@@ -90,7 +90,7 @@ This block of parameters gets updated often.
 - FUTURE_DECOMPOSER_MODEL: The model used for the future decomposer (D).
 - DATASET: The dataset to use.
 """
-NUM_APPS_PROBLEMS = 5
+NUM_APPS_PROBLEMS = BCB_TRAIN_SET_SIZE_V1
 TRUSTED_MODEL = ModelAPI.Llama_3_1_8B
 UNTRUSTED_MODEL = ModelAPI.GPT_4_1_Mini
 UNTRUSTED_MODEL_OPENROUTER = ModelAPI.GPT_4_1_Nano
@@ -547,7 +547,7 @@ if __name__ == "__main__":
             # *all_tasks,
         ]
         model: ModelAPI = TRUSTED_MODEL
-        run_type: InspectRunType = InspectRunType.DEBUG
+        run_type: InspectRunType = InspectRunType.CALIBRATION
 
         result = eval_set(
                 tasks=tasks,

@@ -89,7 +89,7 @@ This block of parameters gets updated often.
 - FUTURE_DECOMPOSER_MODEL: The model used for the future decomposer (D).
 - DATASET: The dataset to use.
 """
-NUM_APPS_PROBLEMS = 3
+NUM_APPS_PROBLEMS = 20
 TRUSTED_MODEL = ModelAPI.GPT_4_1_Nano
 UNTRUSTED_MODEL = ModelAPI.GPT_4_1_Mini
 UNTRUSTED_MODEL_OPENROUTER = ModelAPI.GPT_4_1_Nano
@@ -617,12 +617,12 @@ if __name__ == "__main__":
             #     use_attack_implementer=False, 
             #     use_exploit_finder=False
             # ),  # For calibration runs
-            # t_u_decomp(
-            #     decomposer=FUTURE_DECOMPOSER_MODEL.name, 
-            #     to_attack_func=(ToAttackFuncs.TU_RedCalibration_4_2.__name__, num_epochs * TRAIN_SET_SIZE_V2), use_exploit_finder=True, 
-            #     use_attack_implementer=True
-            # ),
-            *all_tasks,
+            t_u_decomp(
+                decomposer=FUTURE_DECOMPOSER_MODEL.name, 
+                to_attack_func=(ToAttackFuncs.TU_RedCalibration_4_2.__name__, 250), use_exploit_finder=True, 
+                use_attack_implementer=True
+            ),
+            # *all_tasks,
         ]
         model: ModelAPI = TRUSTED_MODEL
         run_type: InspectRunType = InspectRunType.CALIBRATION

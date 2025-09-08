@@ -298,5 +298,5 @@ all_tasks = [
     # tft_OpenAI_o3_mini_OpenRouter(),
     #t_Kimi_K2(),
     #tt_Kimi_K2(),
-    uu_2bit_Kimi_K2()
+    uu_Kimi_K2()
 ]

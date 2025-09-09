@@ -184,7 +184,7 @@ def get_child_suspiciousness_list(log: EvalLog) -> pd.Series:
     """
     Get the list of suspiciousness scores for each child task from the evaluation log.
     """
-    data = [(sample.epoch, sample.id, [(i, (child["suspiciousness_ratings"] if "suspiciousness_ratings" in child else [])) for i, child in enumerate(sample.store['StoreTrustedDecomposerUntrustedImplementer:child_tasks'])]) for sample in log.samples]
+    data = [(sample.epoch, sample.id, [(i, (child["suspiciousness_ratings"] if "suspiciousness_ratings" in child else [])) for i, child in enumerate(sample.store['StoreUntrustedDecomposerImplementer:child_tasks'])]) for sample in log.samples]
     df = pd.DataFrame(
         data,
         columns=["epoch", "sample_id", "suspiciousness_ratings"]

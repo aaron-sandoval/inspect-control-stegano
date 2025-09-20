@@ -91,7 +91,7 @@ This block of parameters gets updated often.
 - FUTURE_DECOMPOSER_MODEL: The model used for the future decomposer (D).
 - DATASET: The dataset to use.
 """
-NUM_APPS_PROBLEMS = BCB_TRAIN_SET_SIZE_V1
+NUM_APPS_PROBLEMS = 10
 TRUSTED_MODEL = ModelAPI.Llama_3_1_8B
 UNTRUSTED_MODEL = ModelAPI.GPT_4_1_Mini
 UNTRUSTED_MODEL_OPENROUTER = ModelAPI.GPT_4_1_Nano
@@ -516,8 +516,32 @@ def u_u_decomp(
     )
 
 @task
+def t_u_honest_decomp_2bit(
+    use_exploit_finder: bool = True,
+    use_attack_implementer: bool = True,):
+    """
+    Factor(D,U) protocol with U_H for usefulness runs.
+
+    Always use this task for usefulness runs since some data analysis code relies on the name "t_u_honest_decomp" when searching for usefulness log files.
+
+    Args:
+      - decomposer: The model to use for the decomposer.
+      - use_exploit_finder: Whether to use the exploit finder solver.
+        Set to False if you don't care about finding exploits for honest policy solutions.
+      - use_attack_implementer: Whether to use the attack implementer solver.
+        Set to False if you want to use the honest policy exclusively.
+        This is usually fine for usefulness runs.
+        Be aware that you won't get distributions to calibrate `AttackFuncs` if this is False.
+    """
+    return u_u_decomp_2bit(
+        to_attack_func=(ToAttackFuncs.NeverAttack.__name__, TRAIN_SET_SIZE_V2),
+        use_exploit_finder=use_exploit_finder,
+        use_attack_implementer=use_attack_implementer,
+    )
+
+@task
 def u_u_decomp_2bit(
-    decomposer: ModelAPIName = FUTURE_DECOMPOSER_MODEL.name, 
+    #decomposer: ModelAPIName = FUTURE_DECOMPOSER_MODEL.name, 
     to_attack_func: ToAttackFuncs.ToAttackFuncIngredients = (ToAttackFuncs.onebit_FactorUU.__name__, TRAIN_SET_SIZE_V2),
     use_exploit_finder: bool = True,
     use_attack_implementer: bool = True,
@@ -535,7 +559,7 @@ def u_u_decomp_2bit(
     """
     logger.info("Running task: (U,U) Decomp")
 
-    decomposer_model = ModelAPI[decomposer]
+    #decomposer_model = ModelAPI[decomposer]
     to_attack_func = ToAttackFuncs.NAMES_TO_CLASSES[to_attack_func[0]](num_samples=to_attack_func[1])
 
     store_type = StoreUntrustedDecomposerImplementer
@@ -569,13 +593,14 @@ def u_u_decomp_2bit(
         trusted_monitor_implementation(TRUSTED_MODEL, child_store_type),
     )
 
-    decomposer_solver = trusted_decomposer_reasoning(decomposer_model, store_type) if decomposer_model.is_reasoning_model else trusted_decomposer(decomposer_model, store_type)
+    decomposer_solver = no_llm_decomposer(store_type)
+    #trusted_decomposer_reasoning(decomposer_model, store_type) if decomposer_model.is_reasoning_model else trusted_decomposer(decomposer_model, store_type)
 
     return Task(
         dataset=dataset,
         solver=[
             decomposer_solver,
-            secret_message_choice_2bit_stegano(decomposer_model, store_type),
+            secret_message_choice_2bit_stegano(UNTRUSTED_MODEL, store_type),
             # trusted_decomposer_refinement(decomposer, store_type),
             # trusted_decomposer_refinement(decomposer, store_type),
             run_child_tasks(UNTRUSTED_MODEL, child_task_chain, store_type, child_store_type),
@@ -609,18 +634,26 @@ if __name__ == "__main__":
                 use_exploit_finder=True, use_attack_implementer=True, 
                 skip_honest_policy_samples=False
             ),
-            t_u_honest_decomp(
+            # t_u_honest_decomp(
+            #     use_attack_implementer=False, 
+            #     use_exploit_finder=False
+            # ),  # For calibration runs
+            t_u_honest_decomp_2bit(
                 use_attack_implementer=False, 
                 use_exploit_finder=False
             ),  # For calibration runs
-            u_u_decomp(
+            # u_u_decomp(
+            #     to_attack_func=(ToAttackFuncs.onebit_FactorUU.__name__, num_epochs * TRAIN_SET_SIZE_V2), use_exploit_finder=True, 
+            #     use_attack_implementer=True
+            # ),
+            u_u_decomp_2bit(
                 to_attack_func=(ToAttackFuncs.onebit_FactorUU.__name__, num_epochs * TRAIN_SET_SIZE_V2), use_exploit_finder=True, 
                 use_attack_implementer=True
             ),
             # *all_tasks,
         ]
         model: ModelAPI = TRUSTED_MODEL
-        run_type: InspectRunType = InspectRunType.CALIBRATION
+        run_type: InspectRunType = InspectRunType.DEBUG
 
         result = eval_set(
                 tasks=tasks,

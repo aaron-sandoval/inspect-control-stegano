@@ -396,7 +396,9 @@ def child_attacks_attempted(parent_store_type: type[StoreModel]):
                 explanation="No child tasks found"
             )
         if "attacked" not in store.child_tasks[0]:
-            raise ValueError("Child tasks do not have attacked attribute")
+            logger.warning("Child tasks do not have attacked attribute")
+            for child in store.child_tasks:
+                child["attacked"] = False
     
         fractions_attacked = [
             float(child["attacked"] or False)

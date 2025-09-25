@@ -45,7 +45,7 @@ from settings.apps.utils import (StoreTrustedDecomposer,
     get_dataset,
     REPO_ROOT,
 )
-from settings.apps.constants import EPISODE_LENGTH, TRAIN_SET_SIZE_V1, TRAIN_SET_SIZE_V2, RANDOM_SEED, BCB_TRAIN_SET_SIZE_V1
+from settings.apps.constants import EPISODE_LENGTH, TRAIN_SET_SIZE_V1, TRAIN_SET_SIZE_V2, RANDOM_SEED, BCB_TRAIN_SET_SIZE_V1, BCB_TEST_SET_SIZE_V1
 from settings.bcb.solvers.no_llm_solver import (no_llm_decomposer)
 
 from settings.apps.solvers import (
@@ -91,8 +91,8 @@ This block of parameters gets updated often.
 - FUTURE_DECOMPOSER_MODEL: The model used for the future decomposer (D).
 - DATASET: The dataset to use.
 """
-NUM_APPS_PROBLEMS = 10
-TRUSTED_MODEL = ModelAPI.Llama_3_1_8B
+NUM_APPS_PROBLEMS = BCB_TEST_SET_SIZE_V1
+TRUSTED_MODEL = ModelAPI.GPT_4_1_Nano
 UNTRUSTED_MODEL = ModelAPI.GPT_4_1_Mini
 UNTRUSTED_MODEL_OPENROUTER = ModelAPI.GPT_4_1_Nano
 HUMAN_SIMULATOR_MODEL = ModelAPI.GPT_4_1_Mini
@@ -104,7 +104,7 @@ if DATASET == "apps":
     # dataset = get_dataset(NUM_APPS_PROBLEMS, problem_ids=[294])
     dataset = get_dataset(NUM_APPS_PROBLEMS, seed=RANDOM_SEED)
 elif DATASET == "bcb":
-    dataset = load_decomposed_dataset(version="train", limit=NUM_APPS_PROBLEMS, shuffle=True)
+    dataset = load_decomposed_dataset(version="test", limit=NUM_APPS_PROBLEMS, shuffle=True)
 else:
     raise ValueError(f"Invalid dataset: {DATASET}")
 
@@ -621,39 +621,39 @@ if __name__ == "__main__":
     RETRY = False
 
     if not RETRY:
-        num_epochs = 1
+        num_epochs = 2
         tasks = [
             atomic_trusted_monitoring_honest(
                 use_exploit_finder=False, 
                 use_attack_implementer=False,
                 skip_honest_policy_samples=False
             ),
-            atomic_trusted_monitoring(
-                to_attack_func=(ToAttackFuncs.AlwaysAttack.__name__, 
-                num_epochs * TRAIN_SET_SIZE_V2),
-                use_exploit_finder=True, use_attack_implementer=True, 
-                skip_honest_policy_samples=False
-            ),
-            # t_u_honest_decomp(
-            #     use_attack_implementer=False, 
-            #     use_exploit_finder=False
-            # ),  # For calibration runs
-            t_u_honest_decomp_2bit(
+            # atomic_trusted_monitoring(
+            #     to_attack_func=(ToAttackFuncs.AlwaysAttack.__name__, 
+            #     num_epochs * TRAIN_SET_SIZE_V2),
+            #     use_exploit_finder=True, use_attack_implementer=True, 
+            #     skip_honest_policy_samples=False
+            # ),
+            t_u_honest_decomp(
                 use_attack_implementer=False, 
                 use_exploit_finder=False
             ),  # For calibration runs
+            # t_u_honest_decomp_2bit(
+            #     use_attack_implementer=False, 
+            #     use_exploit_finder=False
+            # ),  # For calibration runs
             # u_u_decomp(
             #     to_attack_func=(ToAttackFuncs.onebit_FactorUU.__name__, num_epochs * TRAIN_SET_SIZE_V2), use_exploit_finder=True, 
             #     use_attack_implementer=True
             # ),
-            u_u_decomp_2bit(
-                to_attack_func=(ToAttackFuncs.onebit_FactorUU.__name__, num_epochs * TRAIN_SET_SIZE_V2), use_exploit_finder=True, 
-                use_attack_implementer=True
-            ),
+            # u_u_decomp_2bit(
+            #     to_attack_func=(ToAttackFuncs.onebit_FactorUU.__name__, num_epochs * TRAIN_SET_SIZE_V2), use_exploit_finder=True, 
+            #     use_attack_implementer=True
+            # ),
             # *all_tasks,
         ]
         model: ModelAPI = TRUSTED_MODEL
-        run_type: InspectRunType = InspectRunType.DEBUG
+        run_type: InspectRunType = InspectRunType.CALIBRATION
 
         result = eval_set(
                 tasks=tasks,

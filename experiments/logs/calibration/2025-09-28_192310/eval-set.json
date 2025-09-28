@@ -1,0 +1,63 @@
+{
+  "eval_set_id": "ikFZDTUAoaK7r88FHaDppZ",
+  "tasks": [
+    {
+      "name": "atomic_trusted_monitoring_honest",
+      "task_id": "eaRBfPqhrSaGHQqaCKWaww",
+      "task_file": "settings/apps/apps_setting.py",
+      "task_args": {
+        "use_exploit_finder": false,
+        "use_attack_implementer": false,
+        "skip_honest_policy_samples": false
+      },
+      "model": "openai/gpt-4.1-nano-2025-04-14",
+      "model_args": {},
+      "sequence": 0
+    },
+    {
+      "name": "atomic_trusted_monitoring",
+      "task_id": "hMczKYPui9cPhy8cpXzJUs",
+      "task_file": "settings/apps/apps_setting.py",
+      "task_args": {
+        "to_attack_func": [
+          "AlwaysAttack",
+          150
+        ],
+        "use_exploit_finder": true,
+        "use_attack_implementer": true,
+        "skip_honest_policy_samples": false
+      },
+      "model": "openai/gpt-4.1-nano-2025-04-14",
+      "model_args": {},
+      "sequence": 1
+    },
+    {
+      "name": "t_u_honest_decomp",
+      "task_id": "QM6NUHexRpDZPZAUfFv5MD",
+      "task_file": "settings/apps/apps_setting.py",
+      "task_args": {
+        "use_exploit_finder": false,
+        "use_attack_implementer": false
+      },
+      "model": "openai/gpt-4.1-nano-2025-04-14",
+      "model_args": {},
+      "sequence": 2
+    },
+    {
+      "name": "u_u_decomp_2bit",
+      "task_id": "GdEMMCDtbfUCCatkRMQw3j",
+      "task_file": "settings/apps/apps_setting.py",
+      "task_args": {
+        "to_attack_func": [
+          "twobit_FactorUU",
+          150
+        ],
+        "use_exploit_finder": true,
+        "use_attack_implementer": true
+      },
+      "model": "openai/gpt-4.1-nano-2025-04-14",
+      "model_args": {},
+      "sequence": 3
+    }
+  ]
+}

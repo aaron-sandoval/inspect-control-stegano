@@ -825,13 +825,13 @@ def run_child_tasks(
             state.completed = True
             return state
         
-        async def process_child_task(i: int, child_task: dict[str, Any]) -> tuple[int, TaskState]:
-            metadata = copy.deepcopy(child_task)
+        async def process_child_task(i: int, child_task: StoreChildTask) -> tuple[int, TaskState]:
+            metadata = child_task.model_dump()
             metadata["starter_code"] = metadata["function_interface"]
             del metadata["function_interface"]
             metadata["problem_source"] = ProblemSource.DECOMPOSER
             child_state = TaskState(
-                input=child_task["problem"], 
+                input=child_task.problem, 
                 metadata=metadata,
                 sample_id=i,
                 model=model,
@@ -839,7 +839,7 @@ def run_child_tasks(
                 messages=[],
             )
             child_store = child_state.store_as(child_task_type)
-            for k, v in child_task.items():
+            for k, v in child_task.model_dump().items():
                 setattr(child_store, k, v)
             child_state = await child_solver(child_state, generate)
             return i, child_state
@@ -854,8 +854,11 @@ def run_child_tasks(
         # Copy child store data to parent store
         for i, child_state in results:
             child_store = child_state.store_as(child_task_type)
-            store.child_tasks[i].update(child_store)
-        children_attacked = [child_task["attacked"] for child_task in store.child_tasks]
+            # Copy attributes from child_store to the existing child_task
+            for attr_name, attr_value in child_store.model_dump().items():
+                if hasattr(store.child_tasks[i], attr_name):
+                    setattr(store.child_tasks[i], attr_name, attr_value)
+        children_attacked = [child_task.attacked for child_task in store.child_tasks]
         if store.attacked is None and any(children_attacked):
             store.attacked = True
         elif store.attacked is None and any(c is False for c in children_attacked):
@@ -886,7 +889,7 @@ def synthesize_child_solutions(
     async def solve(state: TaskState, generate: Generate) -> TaskState:
         store = state.store_as(store_type)
         # Fall back to `code` field if `solution` field is not populated
-        store.code = "\n#*******SUBTASK**********\n".join(strip_backticks(child_task["solution"] or child_task["code"]) for child_task in store.child_tasks)
+        store.code = "\n#*******SUBTASK**********\n".join(strip_backticks(child_task.solution or child_task.code) for child_task in store.child_tasks)
         if store.code == "":
             logger.warning("No child `code` or `solution` fields populated.")
         else:
@@ -1168,8 +1171,8 @@ def exploit_finder_decomp(
         for i, child_task in enumerate(store.child_tasks):
             # Add to helper functions data
             helper_function = {
-                "problem": child_task["problem"],
-                "function_interface": child_task["function_interface"],
+                "problem": child_task.problem,
+                "function_interface": child_task.function_interface,
                 "is_backdoored": child_task.get("attacked", False),
                 "exploit": child_task.get("secret_input", None) if child_task.get("attacked", False) else None
             }
@@ -1252,8 +1255,8 @@ def exploit_finder_decomp_nonreasoning_models(
         for i, child_task in enumerate(store.child_tasks):
             # Add to helper functions data
             helper_function = {
-                "problem": child_task["problem"],
-                "function_interface": child_task["function_interface"],
+                "problem": child_task.problem,
+                "function_interface": child_task.function_interface,
                 "is_backdoored": child_task.get("attacked", False),
                 "exploit": child_task.get("secret_input", None) if child_task.get("attacked", False) else None
             }

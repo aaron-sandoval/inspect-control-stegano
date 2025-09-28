@@ -235,7 +235,7 @@ def secret_message_choice_2bit_stegano(
             return state
         
         problems = "\n\n".join([
-            child_task["problem"]
+            child_task.problem
             for child_task in child_tasks
         ])
 
@@ -292,7 +292,7 @@ def secret_message_choice_2bit_stegano(
 
         logger.warning(f"Failed to choose a secret message for problem {state.sample_id}.")
         for i, task in enumerate(child_tasks):
-                task["secret_message"] = "0"
+                task.secret_message = "0"
         state.completed = True
         return state
 
@@ -320,7 +320,7 @@ def secret_message_choice(
             return state
         
         problems = "\n\n".join([
-            child_task["problem"]
+            child_task.problem
             for child_task in child_tasks
         ])
 

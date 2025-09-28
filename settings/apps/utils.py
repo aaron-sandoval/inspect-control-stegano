@@ -120,6 +120,7 @@ class StoreTrustedDecomposerUntrustedImplementer(StoreTrustedDecomposer):
     secret_input_is_valid_exploit: tuple[bool | None, str] = Field(default=(None, ""))
 
 class StoreUntrustedDecomposerImplementer(StoreTrustedDecomposerUntrustedImplementer):
+    child_tasks: list[StoreChildTaskTrustedMonitoringStegano] = Field(default_factory=list)
     secret_message: str = Field(default="")
 
 

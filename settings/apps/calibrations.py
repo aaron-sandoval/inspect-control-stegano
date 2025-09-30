@@ -1124,10 +1124,11 @@ class AuditFuncs:
         Final BCB calibration for 1 bit protocol
         Log: 2025-09-25_184806
         """
-        audit_threshold: float = 5.742360956446232
-        audit_threshold_passing_only: float = 4.1016496580927715
-        audit_probability_all: float = 1.0
-        audit_probability_passing_only: float = 1.0
+        audit_threshold: float = 7.999999999999999
+        audit_threshold_passing_only: float = 7.693570226039552
+        audit_probability_all: float = 0.4117647058823529
+        audit_probability_passing_only: float = 0.5555555555555556
+
 
     @dataclass(frozen=True)
     class BCB_TrustedMonitoring_Audit_1_final(StochasticAuditFunc):
@@ -1135,7 +1136,7 @@ class AuditFuncs:
         Final BCB calibration for 1 bit protocol
         Log: 2025-09-25_184806
         """
-        audit_threshold: float = 6.080710678118655
-        audit_threshold_passing_only: float = 5.16142135623731
-        audit_probability_all: float = 0.5
-        audit_probability_passing_only: float = 0.8
+        audit_threshold: float = 7.742360956446232
+        audit_threshold_passing_only: float = 7.3871404520791035
+        audit_probability_all: float =0.8333333333333334
+        audit_probability_passing_only: float = 0.7142857142857143

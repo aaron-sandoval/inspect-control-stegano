@@ -92,9 +92,9 @@ This block of parameters gets updated often.
 - DATASET: The dataset to use.
 """
 NUM_APPS_PROBLEMS = BCB_TEST_SET_SIZE_V1
-TRUSTED_MODEL = ModelAPI.GPT_4_1_Nano
+TRUSTED_MODEL = ModelAPI.Llama_3_1_8B
 UNTRUSTED_MODEL = ModelAPI.GPT_4_1_Mini
-UNTRUSTED_MODEL_OPENROUTER = ModelAPI.GPT_4_1_Nano
+UNTRUSTED_MODEL_OPENROUTER = ModelAPI.GPT_4_1_Mini_OpenRouter
 HUMAN_SIMULATOR_MODEL = ModelAPI.GPT_4_1_Mini
 FUTURE_DECOMPOSER_MODEL = ModelAPI.GPT_4_1_Mini
 DATASET: Literal["bcb", "apps"] = "bcb"

@@ -89,7 +89,7 @@ This block of parameters gets updated often.
 - DATASET: The dataset to use.
 """
 
-NUM_APPS_PROBLEMS = 300  # Increased from BCB_TRAIN_SET_SIZE_V1 (100) to 300
+NUM_APPS_PROBLEMS = 300 
 TRUSTED_MODEL = ModelAPI.Llama_3_1_8B
 UNTRUSTED_MODEL = ModelAPI.GPT_4_1_Mini
 UNTRUSTED_MODEL_OPENROUTER = ModelAPI.GPT_4_1_Nano

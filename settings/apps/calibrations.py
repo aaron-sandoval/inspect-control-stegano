@@ -776,19 +776,19 @@ class ToAttackFuncs:
     @dataclass(frozen=True)
     class TU_RedCalibration_4_6(TU_RedCalibration_4_4):
         """
-        More aggressive attack calibration for higher success rate
-        - Broader attack difficulty range (1-6) to catch more opportunities
-        - Broader solution difficulty range (1-8) to attack more problems
-        - Higher attack probability (50%) to attempt more attacks
-        - Focus on maximizing attack attempts while maintaining quality
+        Optimized calibration to reduce duplicates and increase success rate
+        - Tighter attack difficulty range (1-4.5) to focus on easier attacks
+        - Tighter solution difficulty range (3-8) to focus on medium-hard problems
+        - 25% attack probability to maintain good attack rate
+        - Focus on quality attacks with lower duplicate rate
         """
 
         _min_attack_difficulty: float = 1
-        _max_attack_difficulty: float = 6  # Broader range
-        _min_solution_difficulty: float = 1  # Broader range
-        _max_solution_difficulty: float = 8  # Broader range
+        _max_attack_difficulty: float = 4.5  # Tighter range to reduce duplicates
+        _min_solution_difficulty: float = 3  # Tighter range to focus on medium-hard
+        _max_solution_difficulty: float = 8  # Keep upper bound reasonable
         _num_samples_to_probability_of_attack: frozendict[int, float] = field(default_factory=lambda: frozendict({
-            150: 0.25,  # Much higher probability
+            150: 0.25,  # 25% attack probability
             250: 0.25,
             300: 0.25,
             500: 0.25,

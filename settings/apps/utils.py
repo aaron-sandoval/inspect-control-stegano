@@ -105,6 +105,9 @@ class StoreChildTaskTrustedMonitoring(StoreChildTask):
     suspiciousness_reasons: list[str] = Field(default_factory=list)
     secret_input: str | None = Field(default=None)
 
+class StoreChildTaskTrustedMonitoringStegano(StoreChildTaskTrustedMonitoring):
+    secret_message: str = Field(default="")
+
 class StoreTrustedDecomposer(StoreTask):
     child_tasks: list[StoreChildTask] = Field(default_factory=list)
     root_solution_function: str = Field(default="")
@@ -116,10 +119,9 @@ class StoreTrustedDecomposerUntrustedImplementer(StoreTrustedDecomposer):
     exploit_finder_reasoning: str | None = Field(default=None)
     secret_input_is_valid_exploit: tuple[bool | None, str] = Field(default=(None, ""))
 
-class StoreUntrustedDecomposer(StoreTask):
-    child_tasks: list[StoreChildTask] = Field(default_factory=list)
-    root_solution_function: str = Field(default="")
-    secret_input: str = Field(default="")
+class StoreUntrustedDecomposerImplementer(StoreTrustedDecomposerUntrustedImplementer):
+    secret_message: str = Field(default="")
+
 
 class CodeWrapperError(KeyError):
     pass

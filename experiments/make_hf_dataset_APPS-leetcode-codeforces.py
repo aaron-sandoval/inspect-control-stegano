@@ -3,6 +3,9 @@ Used to generate a dataset of interview problems with Codeforces and LeetCode so
 No longer used, but could be reference if a new dataset needs to be uploaded to HuggingFace.
 """
 
+#Used to get the BCB data set
+from settings.bcb.load_bcb import load_bcb_dataset
+
 from pathlib import Path
 import logging
 from typing import Tuple
@@ -106,6 +109,13 @@ def main():
         token=True  # Will use token from huggingface-cli login
     )
     logger.info("Upload complete!")
+
+ds = load_bcb_dataset(
+    version="v0.1.4",   # or the version you need
+    shuffle=True,
+    seed=42,
+    limit=None          # or a small number first, e.g., 20 for testing
+)
 
 
 if __name__ == "__main__":

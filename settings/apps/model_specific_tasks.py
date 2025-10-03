@@ -6,7 +6,7 @@ These tasks are used to evaluate decomposition tax.
 
 from inspect_ai import task
 
-from settings.apps.apps_setting import ModelAPI, trusted_implementation, t_future_t_decomp, t_t_decomp, u_u_decomp
+from settings.apps.apps_setting import ModelAPI, trusted_implementation, t_future_t_decomp, t_t_decomp, u_u_decomp, u_u_decomp_2bit
 
 @task
 def t_Llama_3_1_8B():
@@ -242,6 +242,12 @@ def tt_DeepSeek_R1_Qwen_32B():
 def tft_DeepSeek_R1_Qwen_32B():
     return t_future_t_decomp(ModelAPI.DeepSeek_R1_Qwen_32B.name)
 
+# def uu_Kimi_K2():
+#     return u_u_decomp(ModelAPI.Kimi_K2.name)
+
+def uu_2bit_Kimi_K2():
+    return u_u_decomp_2bit(ModelAPI.Kimi_K2.name)
+
 all_tasks = [
     # tt_Llama_4_Scout(),
     # tft_Llama_4_Scout(),
@@ -255,7 +261,7 @@ all_tasks = [
     # t_Gemini_1_5_Flash_8B(),
      #t_GPT_4_1_Nano(),
     # t_Gemini_2_5_Flash_Preview(),
-     t_Llama_3_1_8B(),
+     #t_Llama_3_1_8B(),
     #tt_Llama_3_1_8B(),
     # tft_Llama_3_1_8B(),
     # t_GPT_4o_OpenRouter(),
@@ -292,6 +298,7 @@ all_tasks = [
     # tft_OpenAI_o3_mini_OpenRouter(),
     #t_Kimi_K2(),
     #tt_Kimi_K2(),
+    #uu_2bit_Kimi_K2()
     t_Mistral_7B_Instruct(),
    # tt_Mistral_7B_Instruct(),
     t_Mistral_8x7b_Instruct(),

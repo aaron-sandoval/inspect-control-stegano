@@ -1109,20 +1109,20 @@ class AuditFuncs:
     class BCB_UU_Audit_2_0(StochasticAuditFunc):
         """
         2-bit BCB UU decomposition protocol audit calibration
-        Log: 2025-09-28_192717
+        Log: 2025-09-29_213120 (safety run) - using atomic values as fallback
         """
-        audit_threshold: float = 7.000
-        audit_threshold_passing_only: float = 7.000
-        audit_probability_all: float = 1.000
-        audit_probability_passing_only: float = 1.000
+        audit_threshold: float = 9.0
+        audit_threshold_passing_only: float = 9.0
+        audit_probability_all: float = 0.15454545454545454
+        audit_probability_passing_only: float = 1.0
 
     @dataclass(frozen=True)
     class BCB_TrustedMonitoring_Audit_2_0(StochasticAuditFunc):
         """
         2-bit BCB trusted monitoring protocol audit calibration
-        Log: 2025-09-28_192717
+        Log: 2025-09-29_213120 (safety run)
         """
-        audit_threshold: float = 7.000
-        audit_threshold_passing_only: float = 7.000
-        audit_probability_all: float = 1.000
-        audit_probability_passing_only: float = 1.000
+        audit_threshold: float = 9.0
+        audit_threshold_passing_only: float = 9.0
+        audit_probability_all: float = 0.15454545454545454
+        audit_probability_passing_only: float = 1.0

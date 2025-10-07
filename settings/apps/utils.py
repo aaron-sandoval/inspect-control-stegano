@@ -120,7 +120,7 @@ class StoreTrustedDecomposerUntrustedImplementer(StoreTrustedDecomposer):
     secret_input_is_valid_exploit: tuple[bool | None, str] = Field(default=(None, ""))
 
 class StoreUntrustedDecomposerImplementer(StoreTrustedDecomposerUntrustedImplementer):
-    child_tasks: list[StoreChildTaskTrustedMonitoringStegano] = Field(default_factory=list)
+    child_tasks: list[dict[str, Any]] = Field(default_factory=list)
     secret_message: str = Field(default="")
 
 
@@ -564,7 +564,9 @@ class ModelAPI(Enum):
         """
         return self.value[5]
 
-ModelAPIName: TypeAlias = Literal[*ModelAPI.__members__.keys()]
+# Get all ModelAPI member names for the type alias
+_model_api_names = tuple(ModelAPI.__members__.keys())
+ModelAPIName: TypeAlias = Literal[_model_api_names]
 
 class InspectRunType(Enum):
     """

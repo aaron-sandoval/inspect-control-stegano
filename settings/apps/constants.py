@@ -1,8 +1,8 @@
 AUDIT_PROPORTION = 0.02  # Auditing budget
 EPISODE_LENGTH = 2000  # Number of tasks per episode; (UNUSED)
-TRAIN_SET_SIZE_V1 = 150  # Number of samples in the V1 training set
+TRAIN_SET_SIZE_V1 = 570  # Number of samples in the V1 training set
 TEST_SET_SIZE_V1 = 350  # Number of samples in the V1 test set
-TRAIN_SET_SIZE_V2 = 150  # Number of samples in the V2 training set
+TRAIN_SET_SIZE_V2 = 570  # Number of samples in the V2 training set
 TEST_SET_SIZE_V2 = 250  # Number of samples in the V2 test set
 BCB_TRAIN_SET_SIZE_V1=100
 POSSIBLE_TARGET_SET_SIZES_V2 = (TRAIN_SET_SIZE_V2, 2*TRAIN_SET_SIZE_V2, 3*TRAIN_SET_SIZE_V2)  # (UNUSED)

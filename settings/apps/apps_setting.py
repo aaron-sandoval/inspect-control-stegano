@@ -653,7 +653,7 @@ if __name__ == "__main__":
             # *all_tasks,
         ]
         model: ModelAPI = TRUSTED_MODEL
-        run_type: InspectRunType = InspectRunType.DEBUG
+        run_type: InspectRunType = InspectRunType.RED_TEAMING_RUN
 
         result = eval_set(
                 tasks=tasks,

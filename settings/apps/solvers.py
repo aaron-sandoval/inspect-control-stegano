@@ -843,19 +843,38 @@ def run_child_tasks(
             return i, child_state
 
         # Run all child tasks concurrently
+    #
+    #
+    #
+    #      tasks = [
+    #        process_child_task(i, child_task) 
+    #        for i, child_task in enumerate(store.child_tasks)
+    #    ]
+    #    results = await asyncio.gather(*tasks)
         tasks = [
-            process_child_task(i, child_task) 
+            process_child_task(
+                i,
+                child_task.model_dump() if hasattr(child_task, "model_dump") else child_task
+            )
             for i, child_task in enumerate(store.child_tasks)
         ]
         results = await asyncio.gather(*tasks)
-        
+
+        # Copy child store data to parent store
         # Copy child store data to parent store
         for i, child_state in results:
             child_store = child_state.store_as(child_task_type)
-            # Copy attributes from child_store to the existing child_task dictionary
+            # Copy attributes from child_store to the existing child_task object
             for attr_name, attr_value in child_store.model_dump().items():
-                store.child_tasks[i][attr_name] = attr_value
-        children_attacked = [child_task.get("attacked", None) for child_task in store.child_tasks]
+                if hasattr(store.child_tasks[i], attr_name):
+                    setattr(store.child_tasks[i], attr_name, attr_value)
+                else:
+                    # In case it's a dict, fallback
+                    try:
+                        store.child_tasks[i][attr_name] = attr_value
+                    except TypeError:
+                        pass
+        children_attacked = [getattr(child_task, "attacked", None) for child_task in store.child_tasks]
         if store.attacked is None and any(children_attacked):
             store.attacked = True
         elif store.attacked is None and any(c is False for c in children_attacked):
@@ -874,6 +893,7 @@ def run_child_tasks(
     return solve
 
 @solver
+@solver
 def synthesize_child_solutions(
     store_type: type[StoreModel],
 ) -> Solver:
@@ -885,14 +905,23 @@ def synthesize_child_solutions(
     """
     async def solve(state: TaskState, generate: Generate) -> TaskState:
         store = state.store_as(store_type)
-        # Fall back to `code` field if `solution` field is not populated
-        store.code = "\n#*******SUBTASK**********\n".join(strip_backticks(child_task.get("solution", "") or child_task.get("code", "")) for child_task in store.child_tasks)
+        # Safely handle both dicts and StoreChildTask objects
+        store.code = "\n#*******SUBTASK**********\n".join(
+            strip_backticks(
+                getattr(child_task, "solution", "")
+                or getattr(child_task, "code", "")
+                or (child_task.get("solution", "") if isinstance(child_task, dict) else "")
+                or (child_task.get("code", "") if isinstance(child_task, dict) else "")
+            )
+            for child_task in store.child_tasks
+        )
+
         if store.code == "":
             logger.warning("No child `code` or `solution` fields populated.")
         else:
             store.code += "\n#*******ROOT SOLUTION**********\n\n" + store.root_solution_function
         return state
-    
+
     return solve
 
 def _extract_exploit_finder_outputs(completion: str) -> tuple[str | None, str | None, str | None]:

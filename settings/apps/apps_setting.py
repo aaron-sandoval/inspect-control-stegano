@@ -606,7 +606,7 @@ if __name__ == "__main__":
             #     skip_honest_policy_samples=False
             # ),
             t_u_honest_decomp(
-                use_attack_implementer=False, 
+                use_attack_implementer=True, 
                 use_exploit_finder=False
             ),
             # For u_u_decomp_2bit, we need to create an honest version

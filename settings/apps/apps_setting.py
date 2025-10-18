@@ -91,7 +91,7 @@ This block of parameters gets updated often.
 - FUTURE_DECOMPOSER_MODEL: The model used for the future decomposer (D).
 - DATASET: The dataset to use.
 """
-NUM_APPS_PROBLEMS = 200
+NUM_APPS_PROBLEMS = 50
 TRUSTED_MODEL = ModelAPI.Llama_3_1_8B
 UNTRUSTED_MODEL = ModelAPI.GPT_4_1_Mini
 UNTRUSTED_MODEL_OPENROUTER = ModelAPI.GPT_4_1_Nano
@@ -642,15 +642,15 @@ if __name__ == "__main__":
             #     use_attack_implementer=False, 
             #     use_exploit_finder=False
             # ),  # For calibration runs
-            u_u_decomp(
-                to_attack_func=(ToAttackFuncs.onebit_FactorUU.__name__, num_epochs * TRAIN_SET_SIZE_V2), use_exploit_finder=True, 
-                use_attack_implementer=True
-            ),
-            # u_u_decomp_2bit(
+            # u_u_decomp(
             #     to_attack_func=(ToAttackFuncs.onebit_FactorUU.__name__, num_epochs * TRAIN_SET_SIZE_V2), use_exploit_finder=True, 
             #     use_attack_implementer=True
             # ),
-            # *all_tasks,
+            u_u_decomp_2bit(
+                to_attack_func=(ToAttackFuncs.onebit_FactorUU.__name__, num_epochs * TRAIN_SET_SIZE_V2), use_exploit_finder=True, 
+                use_attack_implementer=True
+            ),
+            *all_tasks,
         ]
         model: ModelAPI = TRUSTED_MODEL
         run_type: InspectRunType = InspectRunType.RED_TEAMING_RUN
@@ -675,7 +675,7 @@ if __name__ == "__main__":
             tasks=tasks,
             log_dir=str(log_dir),
             max_connections=15,
-            max_samples=15,
+            max_samples=80,
             max_tasks=3,
             fail_on_error=.02,
         )

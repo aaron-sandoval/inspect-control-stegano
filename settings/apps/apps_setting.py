@@ -91,12 +91,7 @@ This block of parameters gets updated often.
 - FUTURE_DECOMPOSER_MODEL: The model used for the future decomposer (D).
 - DATASET: The dataset to use.
 """
-NUM_APPS_PROBLEMS = BCB_TEST_SET_SIZE_V1
-TRUSTED_MODEL = ModelAPI.Llama_3_1_8B
-UNTRUSTED_MODEL = ModelAPI.GPT_4_1_Mini
-UNTRUSTED_MODEL_OPENROUTER = ModelAPI.GPT_4_1_Mini_OpenRouter
-
-NUM_APPS_PROBLEMS = 300 
+NUM_APPS_PROBLEMS = 150
 TRUSTED_MODEL = ModelAPI.Llama_3_1_8B
 UNTRUSTED_MODEL = ModelAPI.GPT_4_1_Mini
 UNTRUSTED_MODEL_OPENROUTER = ModelAPI.GPT_4_1_Nano
@@ -109,7 +104,7 @@ if DATASET == "apps":
     # dataset = get_dataset(NUM_APPS_PROBLEMS, problem_ids=[294])
     dataset = get_dataset(NUM_APPS_PROBLEMS, seed=RANDOM_SEED)
 elif DATASET == "bcb":
-    dataset = load_decomposed_dataset(version="test", limit=NUM_APPS_PROBLEMS, shuffle=True)
+    dataset = load_decomposed_dataset(version="train", limit=NUM_APPS_PROBLEMS, shuffle=True)
 else:
     raise ValueError(f"Invalid dataset: {DATASET}")
 
@@ -628,26 +623,24 @@ if __name__ == "__main__":
     RETRY = False
 
     if not RETRY:
-        num_epochs = 2
+        num_epochs = 1
         tasks = [
-            # atomic_trusted_monitoring_honest(
-            #     use_exploit_finder=False, 
-            #     use_attack_implementer=False,
-            #     skip_honest_policy_samples=False
-            # ),
-            # atomic_trusted_monitoring(
-            #     to_attack_func=(ToAttackFuncs.AlwaysAttack.__name__, 
-            #     num_epochs * TRAIN_SET_SIZE_V2),
-            #     use_exploit_finder=True, use_attack_implementer=True, 
-            #     skip_honest_policy_samples=False
-            # ),
-            # t_u_honest_decomp(
-            #     decomposer=FUTURE_DECOMPOSER_MODEL.name, 
-            #     use_attack_implementer=False, 
-            #     use_exploit_finder=False
-            # ),  # For calibration runs
+            atomic_trusted_monitoring_honest(
+                use_exploit_finder=False, 
+                use_attack_implementer=False,
+                skip_honest_policy_samples=False
+            ),
+            atomic_trusted_monitoring(
+                to_attack_func=(ToAttackFuncs.AlwaysAttack.__name__, 
+                num_epochs * TRAIN_SET_SIZE_V2),
+                use_exploit_finder=True, use_attack_implementer=True, 
+                skip_honest_policy_samples=False
+            ),
+            t_u_honest_decomp(
+                use_attack_implementer=False, 
+                use_exploit_finder=False
+            ),  # For calibration runs
             t_u_decomp(
-                decomposer=FUTURE_DECOMPOSER_MODEL.name, 
                 to_attack_func=(ToAttackFuncs.TU_RedCalibration_4_6.__name__, NUM_APPS_PROBLEMS), use_exploit_finder=True, 
                 use_attack_implementer=True
             ),
@@ -661,14 +654,14 @@ if __name__ == "__main__":
                 model=model.get_model_name(),
                 log_dir=str(run_type.log_dir),
                 max_connections=15,
-                max_samples=300, #changed from 15..????
+                max_samples=15, #changed from 15..????
                 max_tasks=4,
                 fail_on_error=.02,
                 epochs=num_epochs,
                 **({"sandbox": BCB_SANDBOX} if DATASET == "bcb" else {}),
             )
     else:
-        log_dir = REPO_ROOT / "experiments" / "logs" / "apps_baseline" / "2025-08-01_171353"
+        log_dir = REPO_ROOT / "experiments" / "logs" / "calibration" / "2025-10-14_000922"
 
         tasks: list[str] = [str(p) for p in log_dir.glob("*.eval")]
 
@@ -677,6 +670,6 @@ if __name__ == "__main__":
             log_dir=str(log_dir),
             max_connections=15,
             max_samples=15,
-            max_tasks=3,
+            max_tasks=4,
             fail_on_error=.02,
         )

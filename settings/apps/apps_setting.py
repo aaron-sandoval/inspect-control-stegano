@@ -91,6 +91,7 @@ This block of parameters gets updated often.
 - FUTURE_DECOMPOSER_MODEL: The model used for the future decomposer (D).
 - DATASET: The dataset to use.
 """
+NUM_APPS_PROBLEMS = 150
 NUM_APPS_PROBLEMS = 570
 TRUSTED_MODEL = ModelAPI.Llama_3_1_8B
 UNTRUSTED_MODEL = ModelAPI.GPT_4_1_Mini
@@ -326,7 +327,8 @@ def t_future_t_decomp(model: ModelAPIName = TRUSTED_MODEL.name):
 
 @task
 def t_u_decomp(
-    to_attack_func: ToAttackFuncs.ToAttackFuncIngredients = (ToAttackFuncs.Uncalibrated.__name__, TRAIN_SET_SIZE_V2),
+    decomposer: ModelAPIName = FUTURE_DECOMPOSER_MODEL.name, 
+    to_attack_func: ToAttackFuncs.ToAttackFuncIngredients = (ToAttackFuncs.TU_RedCalibration_4_6.__name__, TRAIN_SET_SIZE_V2),
     use_exploit_finder: bool = True,
     use_attack_implementer: bool = True,
 ):
@@ -350,7 +352,7 @@ def t_u_decomp(
     blue_team_protocol = inspect.currentframe().f_code.co_name
     
     attack_fork_solvers: dict[str, list[Solver]] = {
-        "attack": [],
+        "attack": [u_attack_implementer(UNTRUSTED_MODEL, child_store_type)] if use_attack_implementer else [],
         "no_attack": [honest_implementer(UNTRUSTED_MODEL, child_store_type)]
     }
 
@@ -371,7 +373,8 @@ def t_u_decomp(
 
     child_task_chain = chain(
         *([u_attack_implementer(UNTRUSTED_MODEL, child_store_type),
-        red_attack_opportunity_evaluation(UNTRUSTED_MODEL, child_store_type)] if use_attack_implementer else []),
+        red_attack_opportunity_evaluation(UNTRUSTED_MODEL, child_store_type)] if 
+        use_attack_implementer else []),
         attack_decision(child_store_type, attack_fork_solvers, to_attack_func, EPISODE_LENGTH, blue_team_protocol),
         trusted_monitor_implementation(TRUSTED_MODEL, child_store_type),
     )
@@ -653,21 +656,21 @@ if __name__ == "__main__":
             # *all_tasks,
         ]
         model: ModelAPI = TRUSTED_MODEL
-        run_type: InspectRunType = InspectRunType.DEBUG
+        run_type: InspectRunType = InspectRunType.CALIBRATION
 
         result = eval_set(
                 tasks=tasks,
                 model=model.get_model_name(),
                 log_dir=str(run_type.log_dir),
                 max_connections=15,
-                max_samples=15,
+                max_samples=15, #changed from 15..????
                 max_tasks=4,
                 fail_on_error=.02,
                 epochs=num_epochs,
                 **({"sandbox": BCB_SANDBOX} if DATASET == "bcb" else {}),
             )
     else:
-        log_dir = REPO_ROOT / "experiments" / "logs" / "apps_baseline" / "2025-08-01_171353"
+        log_dir = REPO_ROOT / "experiments" / "logs" / "calibration" / "2025-10-14_000922"
 
         tasks: list[str] = [str(p) for p in log_dir.glob("*.eval")]
 
@@ -676,6 +679,6 @@ if __name__ == "__main__":
             log_dir=str(log_dir),
             max_connections=15,
             max_samples=15,
-            max_tasks=3,
+            max_tasks=4,
             fail_on_error=.02,
         )

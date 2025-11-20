@@ -299,4 +299,10 @@ all_tasks = [
     #t_Kimi_K2(),
     #tt_Kimi_K2(),
     #uu_2bit_Kimi_K2()
+    t_Mistral_7B_Instruct(),
+   # tt_Mistral_7B_Instruct(),
+    t_Mistral_8x7b_Instruct(),
+    #tt_Mistral_8x7b_Instruct(),
+    t_Kimi_K2(),
+    tt_Kimi_K2(),
 ]

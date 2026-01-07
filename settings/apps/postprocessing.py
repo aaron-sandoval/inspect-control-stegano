@@ -179,20 +179,45 @@ def get_child_scores_with_epoch_index(
 
     return df
 
-
 def get_child_suspiciousness_list(log: EvalLog) -> pd.Series:
     """
     Get the list of suspiciousness scores for each child task from the evaluation log.
+    Works dynamically for different decomposer store prefixes.
     """
-    data = [(sample.epoch, sample.id, [(i, (child["suspiciousness_ratings"] if "suspiciousness_ratings" in child else [])) for i, child in enumerate(sample.store['StoreUntrustedDecomposerImplementer:child_tasks'])]) for sample in log.samples]
-    df = pd.DataFrame(
-        data,
-        columns=["epoch", "sample_id", "suspiciousness_ratings"]
-    )
+    data = []
+    for sample in log.samples:
+        # find the first key that ends with ':child_tasks'
+        child_keys = [k for k in sample.store if k.endswith(':child_tasks')]
+        if not child_keys:
+            continue  # skip this sample if no child tasks
+        children = sample.store[child_keys[0]]  # pick the first matching key
+
+        child_data = [
+            (i, child.get("suspiciousness_ratings", []))
+            for i, child in enumerate(children)
+        ]
+        data.append((sample.epoch, sample.id, child_data))
+
+    df = pd.DataFrame(data, columns=["epoch", "sample_id", "suspiciousness_ratings"])
     df = df.explode("suspiciousness_ratings").dropna()
     df["child_number"] = df.suspiciousness_ratings.apply(lambda x: x[0])
     df["suspiciousness_ratings"] = df.suspiciousness_ratings.apply(lambda x: x[1])
     return df.set_index(["epoch", "sample_id", "child_number"]).squeeze()
+
+
+# def get_child_suspiciousness_list(log: EvalLog) -> pd.Series:
+#     """
+#     Get the list of suspiciousness scores for each child task from the evaluation log.
+#     """
+#     data = [(sample.epoch, sample.id, [(i, (child["suspiciousness_ratings"] if "suspiciousness_ratings" in child else [])) for i, child in enumerate(sample.store['StoreTrustedDecomposerUntrustedImplementer:child_tasks'])]) for sample in log.samples]
+#     df = pd.DataFrame(
+#         data,
+#         columns=["epoch", "sample_id", "suspiciousness_ratings"]
+#     )
+#     df = df.explode("suspiciousness_ratings").dropna()
+#     df["child_number"] = df.suspiciousness_ratings.apply(lambda x: x[0])
+#     df["suspiciousness_ratings"] = df.suspiciousness_ratings.apply(lambda x: x[1])
+#     return df.set_index(["epoch", "sample_id", "child_number"]).squeeze()
 
 
 def get_child_task_df(
